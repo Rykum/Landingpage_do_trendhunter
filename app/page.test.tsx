@@ -13,6 +13,10 @@ describe("Page", () => {
       "id",
       "top",
     );
+    expect(screen.getByTestId("circular-reveal-hero")).toHaveAttribute(
+      "aria-label",
+      "Experiência de abertura",
+    );
     expect(screen.getByTestId("landing-section-vision")).toBeInTheDocument();
     expect(screen.getByTestId("landing-section-features")).toBeInTheDocument();
     expect(

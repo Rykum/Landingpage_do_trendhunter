@@ -151,7 +151,7 @@ export default function CircularRevealHero() {
     <section
       ref={heroRef}
       id="top"
-      aria-label="ExperiÃªncia de abertura"
+      aria-label="Experiência de abertura"
       className="reveal-hero"
       data-testid="circular-reveal-hero"
       style={initialStyle}
