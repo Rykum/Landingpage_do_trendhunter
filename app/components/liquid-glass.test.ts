@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
+  createDisplacementMapDataUrl,
   createRoundedRectDisplacementField,
   encodeDisplacementChannel,
   getDisplacementMapSize,
@@ -46,5 +47,34 @@ describe("getDisplacementMapSize", () => {
 
   it("caps oversized widths while preserving aspect ratio", () => {
     expect(getDisplacementMapSize(1600, 100)).toEqual({ width: 640, height: 40 });
+  });
+});
+
+describe("createDisplacementMapDataUrl", () => {
+  it("returns null when ImageData throws during canvas rasterization", () => {
+    const context = { putImageData: vi.fn() } as unknown as CanvasRenderingContext2D;
+    const canvas = {
+      getContext: vi.fn(() => context),
+      toDataURL: vi.fn(() => "data:image/png;base64,test"),
+    } as unknown as HTMLCanvasElement;
+    const createElement = vi
+      .spyOn(document, "createElement")
+      .mockImplementation(() => canvas);
+
+    vi.stubGlobal(
+      "ImageData",
+      class {
+        constructor() {
+          throw new Error("ImageData unavailable");
+        }
+      },
+    );
+
+    try {
+      expect(createDisplacementMapDataUrl(320, 56, 8)).toBeNull();
+    } finally {
+      createElement.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
 });

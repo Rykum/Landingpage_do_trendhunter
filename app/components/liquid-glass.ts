@@ -79,18 +79,22 @@ export function createDisplacementMapDataUrl(
 ): string | null {
   if (typeof document === "undefined") return null;
 
-  const size = getDisplacementMapSize(width, height);
-  const canvas = document.createElement("canvas");
-  canvas.width = size.width;
-  canvas.height = size.height;
-  const context = canvas.getContext("2d");
-  if (!context) return null;
+  try {
+    const size = getDisplacementMapSize(width, height);
+    const canvas = document.createElement("canvas");
+    canvas.width = size.width;
+    canvas.height = size.height;
+    const context = canvas.getContext("2d");
+    if (!context) return null;
 
-  const field = createRoundedRectDisplacementField(
-    size.width,
-    size.height,
-    Math.max(1, bezel * (size.width / Math.max(1, width))),
-  );
-  context.putImageData(new ImageData(field, size.width, size.height), 0, 0);
-  return canvas.toDataURL("image/png");
+    const field = createRoundedRectDisplacementField(
+      size.width,
+      size.height,
+      Math.max(1, bezel * (size.width / Math.max(1, width))),
+    );
+    context.putImageData(new ImageData(field, size.width, size.height), 0, 0);
+    return canvas.toDataURL("image/png");
+  } catch {
+    return null;
+  }
 }
