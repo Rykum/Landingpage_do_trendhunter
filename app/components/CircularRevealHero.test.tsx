@@ -1,0 +1,165 @@
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import CircularRevealHero from "./CircularRevealHero";
+
+let frame: FrameRequestCallback | undefined;
+
+beforeEach(() => {
+  frame = undefined;
+  vi.stubGlobal(
+    "requestAnimationFrame",
+    vi.fn((callback: FrameRequestCallback) => {
+      frame = callback;
+      return 1;
+    }),
+  );
+  vi.stubGlobal("cancelAnimationFrame", vi.fn());
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn(() => ({
+      matches: true,
+      media: "(prefers-reduced-motion: reduce)",
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  );
+});
+
+afterEach(() => vi.useRealTimers());
+
+describe("CircularRevealHero", () => {
+  it("updates the reveal position and radius for a mouse pointer", () => {
+    render(<CircularRevealHero />);
+    const hero = screen.getByTestId("circular-reveal-hero");
+
+    vi.spyOn(hero, "getBoundingClientRect").mockReturnValue({
+      left: 100,
+      top: 50,
+      right: 900,
+      bottom: 650,
+      width: 800,
+      height: 600,
+      x: 100,
+      y: 50,
+      toJSON: () => ({}),
+    });
+
+    fireEvent.pointerEnter(hero, {
+      clientX: 280,
+      clientY: 190,
+      pointerType: "mouse",
+    });
+    fireEvent.pointerMove(hero, {
+      clientX: 280,
+      clientY: 190,
+      pointerType: "mouse",
+    });
+    act(() => frame?.(16));
+
+    expect(hero.style.getPropertyValue("--reveal-x")).toBe("180px");
+    expect(hero.style.getPropertyValue("--reveal-y")).toBe("140px");
+    expect(hero.style.getPropertyValue("--reveal-radius")).toBe("180px");
+
+    fireEvent.pointerLeave(hero, { pointerType: "mouse" });
+    act(() => frame?.(32));
+    expect(hero.style.getPropertyValue("--reveal-radius")).toBe("0px");
+  });
+
+  it("marks both image layers as decorative", () => {
+    render(<CircularRevealHero />);
+    expect(screen.getAllByRole("presentation")).toHaveLength(2);
+  });
+
+  it("opens the reveal at a touch point", () => {
+    render(<CircularRevealHero />);
+    const hero = screen.getByTestId("circular-reveal-hero");
+
+    vi.spyOn(hero, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 800,
+      bottom: 600,
+      width: 800,
+      height: 600,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    fireEvent.pointerDown(hero, {
+      clientX: 420,
+      clientY: 260,
+      pointerType: "touch",
+    });
+    act(() => frame?.(16));
+
+    expect(hero.style.getPropertyValue("--reveal-x")).toBe("420px");
+    expect(hero.style.getPropertyValue("--reveal-y")).toBe("260px");
+    expect(hero.style.getPropertyValue("--reveal-radius")).toBe("180px");
+  });
+
+  it("moves directly to a new mouse point when reduced motion is preferred", () => {
+    render(<CircularRevealHero />);
+    const hero = screen.getByTestId("circular-reveal-hero");
+
+    vi.spyOn(hero, "getBoundingClientRect").mockReturnValue({
+      left: 100,
+      top: 50,
+      right: 900,
+      bottom: 650,
+      width: 800,
+      height: 600,
+      x: 100,
+      y: 50,
+      toJSON: () => ({}),
+    });
+
+    fireEvent.pointerEnter(hero, {
+      clientX: 280,
+      clientY: 190,
+      pointerType: "mouse",
+    });
+    fireEvent.pointerMove(hero, {
+      clientX: 480,
+      clientY: 290,
+      pointerType: "mouse",
+    });
+    act(() => frame?.(16));
+
+    expect(hero.style.getPropertyValue("--reveal-x")).toBe("380px");
+    expect(hero.style.getPropertyValue("--reveal-y")).toBe("240px");
+  });
+
+  it("closes a touch reveal after the temporary visibility period", () => {
+    vi.useFakeTimers();
+    render(<CircularRevealHero />);
+    const hero = screen.getByTestId("circular-reveal-hero");
+
+    vi.spyOn(hero, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 800,
+      bottom: 600,
+      width: 800,
+      height: 600,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    fireEvent.pointerDown(hero, {
+      clientX: 420,
+      clientY: 260,
+      pointerType: "touch",
+    });
+    act(() => frame?.(16));
+    act(() => vi.advanceTimersByTime(720));
+    act(() => frame?.(32));
+
+    expect(hero.style.getPropertyValue("--reveal-radius")).toBe("0px");
+  });
+});
