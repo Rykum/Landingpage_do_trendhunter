@@ -1,5 +1,7 @@
 export type DisplacementVector = { x: number; y: number };
 
+const MAX_MAP_WIDTH = 640;
+
 const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), max);
 
@@ -60,4 +62,35 @@ export function createRoundedRectDisplacementField(
   }
 
   return pixels;
+}
+
+export function getDisplacementMapSize(width: number, height: number) {
+  const ratio = Math.min(1, MAX_MAP_WIDTH / Math.max(1, width));
+  return {
+    width: Math.max(1, Math.round(width * ratio)),
+    height: Math.max(1, Math.round(height * ratio)),
+  };
+}
+
+export function createDisplacementMapDataUrl(
+  width: number,
+  height: number,
+  bezel: number,
+): string | null {
+  if (typeof document === "undefined") return null;
+
+  const size = getDisplacementMapSize(width, height);
+  const canvas = document.createElement("canvas");
+  canvas.width = size.width;
+  canvas.height = size.height;
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+
+  const field = createRoundedRectDisplacementField(
+    size.width,
+    size.height,
+    Math.max(1, bezel * (size.width / Math.max(1, width))),
+  );
+  context.putImageData(new ImageData(field, size.width, size.height), 0, 0);
+  return canvas.toDataURL("image/png");
 }

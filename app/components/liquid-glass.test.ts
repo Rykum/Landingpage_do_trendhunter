@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createRoundedRectDisplacementField,
   encodeDisplacementChannel,
+  getDisplacementMapSize,
   normalizeDisplacementVector,
 } from "./liquid-glass";
 
@@ -35,5 +36,15 @@ describe("createRoundedRectDisplacementField", () => {
     expect([...pixels.slice(center, center + 4)]).toEqual([128, 128, 128, 255]);
     expect(pixels[leftBezel]).not.toBe(128);
     expect(pixels[leftBezel + 1]).toBe(128);
+  });
+});
+
+describe("getDisplacementMapSize", () => {
+  it("keeps compact dimensions unchanged", () => {
+    expect(getDisplacementMapSize(320, 56)).toEqual({ width: 320, height: 56 });
+  });
+
+  it("caps oversized widths while preserving aspect ratio", () => {
+    expect(getDisplacementMapSize(1600, 100)).toEqual({ width: 640, height: 40 });
   });
 });
