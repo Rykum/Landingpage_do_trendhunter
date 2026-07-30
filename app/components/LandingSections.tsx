@@ -3,22 +3,22 @@ export default function LandingSections(): React.JSX.Element {
     <>
       <section id="vision" data-testid="landing-section-vision">
         <p>Interface sensorial</p>
-        <h2>A matÃ©ria encontra o movimento</h2>
-        <p>Uma linguagem visual que faz profundidade, luz e intenÃ§Ã£o parecerem uma sÃ³ coisa.</p>
+        <h2>A matéria encontra o movimento</h2>
+        <p>Uma linguagem visual que faz profundidade, luz e intenção parecerem uma só coisa.</p>
       </section>
 
       <section id="features" data-testid="landing-section-features">
         <article>
-          <h3>RefraÃ§Ã£o controlada</h3>
+          <h3>Refração controlada</h3>
           <p>A luz orienta o olhar sem interromper a leitura.</p>
         </article>
         <article>
           <h3>Movimento responsivo</h3>
-          <p>Cada gesto responde com ritmo e precisÃ£o.</p>
+          <p>Cada gesto responde com ritmo e precisão.</p>
         </article>
         <article>
-          <h3>Profundidade sem ruÃ­do</h3>
-          <p>Camadas que revelam o essencial em cada superfÃ­cie.</p>
+          <h3>Profundidade sem ruído</h3>
+          <p>Camadas que revelam o essencial em cada superfície.</p>
         </article>
       </section>
 
@@ -26,12 +26,12 @@ export default function LandingSections(): React.JSX.Element {
         <ol>
           <li>01 Ver</li>
           <li>02 Sentir</li>
-          <li>03 AvanÃ§ar</li>
+          <li>03 Avançar</li>
         </ol>
       </section>
 
       <section id="contact" data-testid="landing-section-contact">
-        <h2>Pronto para atravessar a superfÃ­cie?</h2>
+        <h2>Pronto para atravessar a superfície?</h2>
         <a href="mailto:hello@lumen.studio">Iniciar uma conversa</a>
       </section>
     </>
