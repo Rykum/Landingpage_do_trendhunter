@@ -57,7 +57,6 @@ import { describe, expect, it } from "vitest";
 import {
   createRoundedRectDisplacementField,
   encodeDisplacementChannel,
-  getDisplacementMapSize,
   normalizeDisplacementVector,
 } from "./liquid-glass";
 
@@ -154,9 +153,11 @@ git commit -m "feat: add liquid glass displacement math"
 
 - [ ] **Step 1: Add failing dimension tests**
 
-Append this suite to app/components/liquid-glass.test.ts:
+Append this import and suite to app/components/liquid-glass.test.ts:
 
 ~~~ts
+import { getDisplacementMapSize } from "./liquid-glass";
+
 describe("getDisplacementMapSize", () => {
   it("keeps compact dimensions unchanged", () => {
     expect(getDisplacementMapSize(320, 56)).toEqual({ width: 320, height: 56 });
