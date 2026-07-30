@@ -508,4 +508,3 @@ Expected: the Vinext build exits with code 0.
 Run: npm run dev
 
 At desktop width in Chromium, confirm the navbar overlays the hero, the custom filter is confined to the capsule, resize does not flicker and anchor targets clear the fixed bar. At below 700px, confirm the compact link row and CTA stay usable. Disable the enhancement class or inspect a non-Chromium browser to confirm the blur, border and navigation remain legible and functional.
-
