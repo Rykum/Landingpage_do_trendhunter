@@ -15,11 +15,87 @@
 
   body {
     background: #070311;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 }
 
 @layer page {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .landing-page {
+    min-height: 100svh;
+  }
+
+  .liquid-glass-navbar {
+    position: fixed;
+    inset: 1rem 0 auto;
+    z-index: 10;
+    display: grid;
+    justify-items: center;
+    pointer-events: none;
+  }
+
+  .liquid-glass-navbar__capsule {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: min(92vw, 72rem);
+    min-height: 3.5rem;
+    padding: 0.5rem 0.75rem 0.5rem 1.25rem;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 28%);
+    border-radius: 999px;
+    background: rgb(15 10 32 / 72%);
+    isolation: isolate;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 34%),
+      0 0.75rem 2.5rem rgb(1 0 8 / 32%);
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    pointer-events: auto;
+  }
+
+  .liquid-glass-navbar__capsule::before {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    border-radius: inherit;
+    background: linear-gradient(180deg, rgb(232 244 255 / 32%), transparent 42%);
+    content: "";
+    pointer-events: none;
+  }
+
+  .liquid-glass-navbar__capsule--refracting {
+    backdrop-filter: url("#liquid-glass-navbar-filter");
+  }
+
+  .liquid-glass-navbar__capsule a {
+    position: relative;
+    z-index: 1;
+    color: #fff;
+    font: 600 0.8rem/1.1 system-ui, sans-serif;
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .liquid-glass-navbar__capsule > div {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: clamp(0.75rem, 2vw, 2rem);
+  }
+
+  .liquid-glass-navbar__capsule > a:last-child {
+    padding: 0.7rem 1rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 14%);
+  }
+
   .reveal-hero {
     --reveal-x: 50%;
     --reveal-y: 50%;
@@ -77,9 +153,110 @@
     }
   }
 
+  .landing-section,
+  .landing-page > section:not(.reveal-hero) {
+    display: grid;
+    align-content: center;
+    gap: 1.25rem;
+    min-height: 76svh;
+    padding: clamp(3rem, 8vw, 7rem) max(4vw, calc((100vw - 72rem) / 2));
+    scroll-margin-top: 6rem;
+    color: #f9f7ff;
+    background:
+      radial-gradient(circle at 14% 18%, rgb(80 167 255 / 24%), transparent 38%),
+      radial-gradient(circle at 86% 78%, rgb(224 58 255 / 20%), transparent 42%),
+      #0b0620;
+  }
+
+  .landing-section :is(article, ol),
+  .landing-page > section:not(.reveal-hero) :is(article, ol) {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .landing-section article,
+  .landing-page > section:not(.reveal-hero) article {
+    padding: 1.5rem;
+    border: 1px solid rgb(255 255 255 / 20%);
+    border-radius: 1.25rem;
+    background: rgb(255 255 255 / 8%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 18%), 0 1rem 3rem rgb(3 0 16 / 24%);
+    backdrop-filter: blur(14px) saturate(135%);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+  }
+
+  #features {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  #experience ol {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 0;
+    list-style: none;
+  }
+
+  .landing-section a,
+  .landing-page > section:not(.reveal-hero) a {
+    width: fit-content;
+    padding: 0.85rem 1.1rem;
+    border: 1px solid rgb(255 255 255 / 30%);
+    border-radius: 999px;
+    color: #fff;
+    background: rgb(137 89 255 / 28%);
+  }
+
+  @media (max-width: 700px) {
+    .liquid-glass-navbar__capsule {
+      gap: 0.75rem;
+      padding-left: 1rem;
+    }
+
+    .liquid-glass-navbar__capsule > div {
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .liquid-glass-navbar__capsule > div::-webkit-scrollbar {
+      display: none;
+    }
+
+    .liquid-glass-navbar__capsule > a:last-child {
+      display: inline-flex;
+    }
+
+    .landing-section,
+    .landing-page > section:not(.reveal-hero) {
+      padding-inline: 1.25rem;
+    }
+
+    .landing-section :is(article, ol),
+    .landing-page > section:not(.reveal-hero) :is(article, ol) {
+      grid-template-columns: 1fr;
+    }
+
+    #features {
+      grid-template-columns: 1fr;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
     .reveal-hero {
       cursor: default;
+    }
+
+    .liquid-glass-navbar__capsule,
+    .landing-section,
+    .landing-section *,
+    .landing-page > section:not(.reveal-hero),
+    .landing-page > section:not(.reveal-hero) * {
+      scroll-behavior: auto;
+      transition: none !important;
+      animation: none !important;
     }
   }
 }

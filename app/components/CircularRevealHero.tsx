@@ -148,8 +148,10 @@ export default function CircularRevealHero() {
   };
 
   return (
-    <main
+    <section
       ref={heroRef}
+      id="top"
+      aria-label="ExperiÃªncia de abertura"
       className="reveal-hero"
       data-testid="circular-reveal-hero"
       style={initialStyle}
@@ -160,6 +162,6 @@ export default function CircularRevealHero() {
     >
       <div className="hero-image hero-image--base" role="presentation" />
       <div className="hero-image hero-image--reveal" role="presentation" />
-    </main>
+    </section>
   );
 }

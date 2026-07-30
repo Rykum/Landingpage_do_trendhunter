@@ -3,14 +3,21 @@ import { describe, expect, it, vi } from "vitest";
 import Page from "./page";
 
 describe("Page", () => {
-  it("renders the circular reveal hero as the route content", () => {
-    vi.stubGlobal(
-      "matchMedia",
-      vi.fn(() => ({ matches: false })),
-    );
+  it("renders navigation, the reveal hero and four landing sections", () => {
+    vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false })));
 
     render(<Page />);
 
-    expect(screen.getByTestId("circular-reveal-hero")).toBeInTheDocument();
+    expect(screen.getByTestId("liquid-glass-navbar")).toBeInTheDocument();
+    expect(screen.getByTestId("circular-reveal-hero")).toHaveAttribute(
+      "id",
+      "top",
+    );
+    expect(screen.getByTestId("landing-section-vision")).toBeInTheDocument();
+    expect(screen.getByTestId("landing-section-features")).toBeInTheDocument();
+    expect(
+      screen.getByTestId("landing-section-experience"),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("landing-section-contact")).toBeInTheDocument();
   });
 });
