@@ -16,6 +16,7 @@ type RevealStyle = CSSProperties & {
 
 const OPEN_RADIUS = 180;
 const TOUCH_VISIBLE_MS = 720;
+const SETTLE_EPSILON = 0.1;
 
 export default function CircularRevealHero() {
   const heroRef = useRef<HTMLElement>(null);
@@ -24,6 +25,17 @@ export default function CircularRevealHero() {
   const targetRadius = useRef(0);
   const currentRadius = useRef(0);
   const touchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const animationFrame = useRef<number | null>(null);
+  const renderFrame = useRef<(() => void) | null>(null);
+
+  const scheduleFrame = () => {
+    if (animationFrame.current !== null) return;
+
+    animationFrame.current = requestAnimationFrame(() => {
+      animationFrame.current = null;
+      renderFrame.current?.();
+    });
+  };
 
   useEffect(() => {
     const hero = heroRef.current;
@@ -34,14 +46,18 @@ export default function CircularRevealHero() {
     ).matches;
     const positionEase = reduceMotion ? 1 : 0.16;
     const radiusEase = reduceMotion ? 1 : 0.13;
-    let animationFrame = 0;
 
-    const renderFrame = () => {
+    const settle = (current: number, target: number, amount: number) => {
+      const next = easeTo(current, target, amount);
+      return Math.abs(target - next) < SETTLE_EPSILON ? target : next;
+    };
+
+    renderFrame.current = () => {
       currentPoint.current = {
-        x: easeTo(currentPoint.current.x, targetPoint.current.x, positionEase),
-        y: easeTo(currentPoint.current.y, targetPoint.current.y, positionEase),
+        x: settle(currentPoint.current.x, targetPoint.current.x, positionEase),
+        y: settle(currentPoint.current.y, targetPoint.current.y, positionEase),
       };
-      currentRadius.current = easeTo(
+      currentRadius.current = settle(
         currentRadius.current,
         targetRadius.current,
         radiusEase,
@@ -51,14 +67,25 @@ export default function CircularRevealHero() {
       hero.style.setProperty("--reveal-y", `${currentPoint.current.y}px`);
       hero.style.setProperty(
         "--reveal-radius",
-        `${Math.abs(currentRadius.current) < 0.1 ? 0 : currentRadius.current}px`,
+        `${currentRadius.current}px`,
       );
 
-      animationFrame = requestAnimationFrame(renderFrame);
+      if (
+        currentPoint.current.x !== targetPoint.current.x ||
+        currentPoint.current.y !== targetPoint.current.y ||
+        currentRadius.current !== targetRadius.current
+      ) {
+        scheduleFrame();
+      }
     };
 
-    animationFrame = requestAnimationFrame(renderFrame);
-    return () => cancelAnimationFrame(animationFrame);
+    return () => {
+      renderFrame.current = null;
+      if (animationFrame.current !== null) {
+        cancelAnimationFrame(animationFrame.current);
+        animationFrame.current = null;
+      }
+    };
   }, []);
 
   useEffect(
@@ -73,20 +100,31 @@ export default function CircularRevealHero() {
     targetPoint.current = relativePoint(event.clientX, event.clientY, rect);
   };
 
+  const clearTouchTimer = () => {
+    if (!touchTimer.current) return;
+    clearTimeout(touchTimer.current);
+    touchTimer.current = null;
+  };
+
   const handlePointerEnter = (event: ReactPointerEvent<HTMLElement>) => {
     if (event.pointerType !== "mouse") return;
+    clearTouchTimer();
     updatePoint(event);
     currentPoint.current = targetPoint.current;
     targetRadius.current = OPEN_RADIUS;
+    scheduleFrame();
   };
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLElement>) => {
     if (event.pointerType !== "mouse") return;
     updatePoint(event);
+    scheduleFrame();
   };
 
   const handlePointerLeave = (event: ReactPointerEvent<HTMLElement>) => {
-    if (event.pointerType === "mouse") targetRadius.current = 0;
+    if (event.pointerType !== "mouse") return;
+    targetRadius.current = 0;
+    scheduleFrame();
   };
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLElement>) => {
@@ -94,10 +132,13 @@ export default function CircularRevealHero() {
     updatePoint(event);
     currentPoint.current = targetPoint.current;
     targetRadius.current = OPEN_RADIUS;
-    if (touchTimer.current) clearTimeout(touchTimer.current);
+    clearTouchTimer();
     touchTimer.current = setTimeout(() => {
       targetRadius.current = 0;
+      touchTimer.current = null;
+      scheduleFrame();
     }, TOUCH_VISIBLE_MS);
+    scheduleFrame();
   };
 
   const initialStyle: RevealStyle = {

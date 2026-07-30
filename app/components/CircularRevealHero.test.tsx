@@ -3,9 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CircularRevealHero from "./CircularRevealHero";
 
 let frame: FrameRequestCallback | undefined;
+let prefersReducedMotion = false;
 
 beforeEach(() => {
   frame = undefined;
+  prefersReducedMotion = false;
   vi.stubGlobal(
     "requestAnimationFrame",
     vi.fn((callback: FrameRequestCallback) => {
@@ -17,7 +19,7 @@ beforeEach(() => {
   vi.stubGlobal(
     "matchMedia",
     vi.fn(() => ({
-      matches: true,
+      matches: prefersReducedMotion,
       media: "(prefers-reduced-motion: reduce)",
       onchange: null,
       addEventListener: vi.fn(),
@@ -33,6 +35,7 @@ afterEach(() => vi.useRealTimers());
 
 describe("CircularRevealHero", () => {
   it("updates the reveal position and radius for a mouse pointer", () => {
+    prefersReducedMotion = true;
     render(<CircularRevealHero />);
     const hero = screen.getByTestId("circular-reveal-hero");
 
@@ -75,6 +78,7 @@ describe("CircularRevealHero", () => {
   });
 
   it("opens the reveal at a touch point", () => {
+    prefersReducedMotion = true;
     render(<CircularRevealHero />);
     const hero = screen.getByTestId("circular-reveal-hero");
 
@@ -103,6 +107,7 @@ describe("CircularRevealHero", () => {
   });
 
   it("moves directly to a new mouse point when reduced motion is preferred", () => {
+    prefersReducedMotion = true;
     render(<CircularRevealHero />);
     const hero = screen.getByTestId("circular-reveal-hero");
 
@@ -134,8 +139,109 @@ describe("CircularRevealHero", () => {
     expect(hero.style.getPropertyValue("--reveal-y")).toBe("240px");
   });
 
+  it("eases toward a new mouse point when motion is not reduced", () => {
+    render(<CircularRevealHero />);
+    const hero = screen.getByTestId("circular-reveal-hero");
+
+    vi.spyOn(hero, "getBoundingClientRect").mockReturnValue({
+      left: 100,
+      top: 50,
+      right: 900,
+      bottom: 650,
+      width: 800,
+      height: 600,
+      x: 100,
+      y: 50,
+      toJSON: () => ({}),
+    });
+
+    fireEvent.pointerEnter(hero, {
+      clientX: 280,
+      clientY: 190,
+      pointerType: "mouse",
+    });
+    fireEvent.pointerMove(hero, {
+      clientX: 480,
+      clientY: 290,
+      pointerType: "mouse",
+    });
+    act(() => frame?.(16));
+
+    expect(hero.style.getPropertyValue("--reveal-x")).toBe("212px");
+    expect(hero.style.getPropertyValue("--reveal-y")).toBe("156px");
+  });
+
+  it("only schedules animation frames while a reveal update is pending", () => {
+    prefersReducedMotion = true;
+    render(<CircularRevealHero />);
+    const hero = screen.getByTestId("circular-reveal-hero");
+    const requestFrame = vi.mocked(requestAnimationFrame);
+
+    vi.spyOn(hero, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 800,
+      bottom: 600,
+      width: 800,
+      height: 600,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    expect(requestFrame).not.toHaveBeenCalled();
+
+    fireEvent.pointerEnter(hero, {
+      clientX: 280,
+      clientY: 190,
+      pointerType: "mouse",
+    });
+    expect(requestFrame).toHaveBeenCalledTimes(1);
+
+    act(() => frame?.(16));
+    expect(requestFrame).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a mouse reveal open after a preceding touch timer expires", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    prefersReducedMotion = true;
+    render(<CircularRevealHero />);
+    const hero = screen.getByTestId("circular-reveal-hero");
+
+    vi.spyOn(hero, "getBoundingClientRect").mockReturnValue({
+      left: 0,
+      top: 0,
+      right: 800,
+      bottom: 600,
+      width: 800,
+      height: 600,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+
+    fireEvent.pointerDown(hero, {
+      clientX: 420,
+      clientY: 260,
+      pointerType: "touch",
+    });
+    act(() => frame?.(16));
+
+    fireEvent.pointerEnter(hero, {
+      clientX: 280,
+      clientY: 190,
+      pointerType: "mouse",
+    });
+    act(() => frame?.(32));
+    act(() => vi.advanceTimersByTime(720));
+    act(() => frame?.(48));
+
+    expect(hero.style.getPropertyValue("--reveal-radius")).toBe("180px");
+  });
+
   it("closes a touch reveal after the temporary visibility period", () => {
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    prefersReducedMotion = true;
     render(<CircularRevealHero />);
     const hero = screen.getByTestId("circular-reveal-hero");
 
