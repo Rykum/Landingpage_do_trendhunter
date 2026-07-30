@@ -1,26 +1,85 @@
-@import "tailwindcss";
+@layer reset, page;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@layer reset {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  html,
+  body {
+    min-height: 100%;
+    margin: 0;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    background: #070311;
+    overflow: hidden;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer page {
+  .reveal-hero {
+    --reveal-x: 50%;
+    --reveal-y: 50%;
+    --reveal-radius: 0px;
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    isolation: isolate;
+    background: #070311;
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+
+  .hero-image {
+    position: absolute;
+    inset: 0;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .hero-image--base {
+    z-index: 0;
+    background-image: url("/hero-base.jpg");
+  }
+
+  .hero-image--reveal {
+    z-index: 1;
+    background-image: url("/hero-reveal.jpg");
+    opacity: 0;
+  }
+
+  @supports ((mask-image: radial-gradient(circle, #000, transparent)) or
+    (-webkit-mask-image: radial-gradient(circle, #000, transparent))) {
+    .hero-image--reveal {
+      opacity: 1;
+      -webkit-mask-image: radial-gradient(
+        circle at var(--reveal-x) var(--reveal-y),
+        #000 0,
+        #000 max(0px, calc(var(--reveal-radius) - 54px)),
+        rgb(0 0 0 / 0.76) max(0px, calc(var(--reveal-radius) - 34px)),
+        transparent var(--reveal-radius)
+      );
+      mask-image: radial-gradient(
+        circle at var(--reveal-x) var(--reveal-y),
+        #000 0,
+        #000 max(0px, calc(var(--reveal-radius) - 54px)),
+        rgb(0 0 0 / 0.76) max(0px, calc(var(--reveal-radius) - 34px)),
+        transparent var(--reveal-radius)
+      );
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-hero {
+      cursor: default;
+    }
+  }
 }
