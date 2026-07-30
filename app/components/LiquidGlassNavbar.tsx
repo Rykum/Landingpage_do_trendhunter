@@ -20,7 +20,11 @@ export default function LiquidGlassNavbar(): React.JSX.Element {
   const [canRefract, setCanRefract] = useState(false);
 
   useEffect(() => {
-    if (!supportsRefractionBackdrop() || typeof requestAnimationFrame !== "function") {
+    if (
+      !supportsRefractionBackdrop() ||
+      typeof requestAnimationFrame !== "function" ||
+      typeof cancelAnimationFrame !== "function"
+    ) {
       return;
     }
 
@@ -86,7 +90,7 @@ export default function LiquidGlassNavbar(): React.JSX.Element {
       </nav>
       <svg aria-hidden="true" focusable="false" height="0" width="0">
         <filter id={FILTER_ID}>
-          <feImage href={mapUrl ?? ""} result="displacement-map" />
+          <feImage href={mapUrl ?? undefined} result="displacement-map" />
           <feDisplacementMap
             in="SourceGraphic"
             in2="displacement-map"

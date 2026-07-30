@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import LiquidGlassNavbar from "./LiquidGlassNavbar";
 
 describe("LiquidGlassNavbar", () => {
@@ -17,5 +17,23 @@ describe("LiquidGlassNavbar", () => {
       "href",
       "#contact",
     );
+  });
+
+  it("keeps the baseline when animation frames cannot be cancelled", () => {
+    const requestFrame = vi.fn(() => 1);
+    vi.stubGlobal("CSS", { supports: vi.fn(() => true) });
+    vi.stubGlobal("requestAnimationFrame", requestFrame);
+    vi.stubGlobal("cancelAnimationFrame", undefined);
+
+    try {
+      render(<LiquidGlassNavbar />);
+
+      expect(requestFrame).not.toHaveBeenCalled();
+      expect(screen.getByTestId("liquid-glass-navbar")).not.toHaveClass(
+        "liquid-glass-navbar__capsule--refracting",
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
