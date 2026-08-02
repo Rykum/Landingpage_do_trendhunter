@@ -1562,6 +1562,9 @@ const BASE_TEXTURE = "/hero-base.webp";
 const REVEAL_TEXTURE = "/hero-reveal.webp";
 const MAX_PIXEL_RATIO = 2;
 
+/** Posição de cursor fora de qualquer canvas: nada é revelado. */
+const OFFSCREEN = -9999;
+
 const VERTEX_SHADER = `
 attribute vec2 a_position;
 varying vec2 v_uv;
@@ -1605,8 +1608,8 @@ void main() {
   for (int i = 0; i < ${MAX_SOURCES}; i++) {
     if (i >= u_count) break;
 
+    // Já chega em espaço y-down vindo do JS, igual a uv. Não inverter de novo.
     vec2 source = u_sources[i].xy / u_resolution;
-    source.y = 1.0 - source.y;
 
     float age = u_time - u_sources[i].z;
     if (age < 0.0) continue;
@@ -1629,8 +1632,8 @@ void main() {
   vec3 base = texture2D(u_base, covered).rgb;
   vec3 reveal = texture2D(u_reveal, covered).rgb;
 
+  // Mesmo caso do source: y-down, já compatível com uv.
   vec2 cursor = u_cursor / u_resolution;
-  cursor.y = 1.0 - cursor.y;
   vec2 toCursor = vec2(
     (uv.x - cursor.x) * u_resolution.x,
     (uv.y - cursor.y) * u_resolution.y
@@ -1691,6 +1694,11 @@ function createProgram(gl: WebGLRenderingContext): WebGLProgram | null {
   gl.attachShader(program, vertex);
   gl.attachShader(program, fragment);
   gl.linkProgram(program);
+
+  // Depois do link o programa guarda o que precisa; os objetos de shader
+  // podem sair de cena.
+  gl.deleteShader(vertex);
+  gl.deleteShader(fragment);
 
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
     gl.deleteProgram(program);
@@ -1791,8 +1799,9 @@ export default function HeroRippleCanvas({
     const state = createRippleState();
     const sourceData = new Float32Array(MAX_SOURCES * 3);
     const strengthData = new Float32Array(MAX_SOURCES);
-    const cursor = { x: -9999, y: -9999 };
+    const cursor = { x: OFFSCREEN, y: OFFSCREEN };
     const start = performance.now();
+    const textures: WebGLTexture[] = [];
     let textureAspect = 1;
     let ready = false;
 
@@ -1854,19 +1863,32 @@ export default function HeroRippleCanvas({
       frame = requestAnimationFrame(render);
     };
 
+    // O canvas tem `pointer-events: none`, então os eventos vêm de window.
+    // `pointerleave` não borbulha e nunca dispararia em window — a saída do
+    // hero é detectada por teste de limites aqui dentro, o que também impede
+    // o rastro de continuar nascendo enquanto o ponteiro está nas seções.
     const handlePointerMove = (event: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
+      const inside =
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom;
+
+      if (!inside) {
+        if (cursor.x !== OFFSCREEN) {
+          cursor.x = OFFSCREEN;
+          cursor.y = OFFSCREEN;
+          state.last = null;
+          schedule();
+        }
+        return;
+      }
+
       const ratio = canvas.width / Math.max(1, rect.width);
       cursor.x = (event.clientX - rect.left) * ratio;
       cursor.y = (event.clientY - rect.top) * ratio;
       advanceRipples(state, cursor.x, cursor.y, performance.now());
-      schedule();
-    };
-
-    const handlePointerLeave = () => {
-      cursor.x = -9999;
-      cursor.y = -9999;
-      state.last = null;
       schedule();
     };
 
@@ -1875,8 +1897,16 @@ export default function HeroRippleCanvas({
         if (disposed) return;
 
         textureAspect = base.naturalWidth / Math.max(1, base.naturalHeight);
-        createTexture(gl, base, 0);
-        createTexture(gl, reveal, 1);
+
+        // Guardar os handles: sem eles a limpeza não consegue liberar ~15 MB
+        // de GPU por textura quando o efeito é reconstruído.
+        for (const texture of [
+          createTexture(gl, base, 0),
+          createTexture(gl, reveal, 1),
+        ]) {
+          if (texture) textures.push(texture);
+        }
+
         gl.uniform1i(uniforms.base, 0);
         gl.uniform1i(uniforms.reveal, 1);
 
@@ -1889,15 +1919,14 @@ export default function HeroRippleCanvas({
       });
 
     window.addEventListener("pointermove", handlePointerMove);
-    window.addEventListener("pointerleave", handlePointerLeave);
     window.addEventListener("resize", schedule);
 
     return () => {
       disposed = true;
       if (frame !== null) cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("pointerleave", handlePointerLeave);
       window.removeEventListener("resize", schedule);
+      for (const texture of textures) gl.deleteTexture(texture);
       gl.deleteProgram(program);
       gl.deleteBuffer(buffer);
     };
