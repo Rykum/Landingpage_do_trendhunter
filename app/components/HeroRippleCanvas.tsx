@@ -18,6 +18,7 @@ import {
 const BASE_TEXTURE = "/hero-base.webp";
 const REVEAL_TEXTURE = "/hero-reveal.webp";
 const MAX_PIXEL_RATIO = 2;
+const OFFSCREEN = -9999;
 
 const VERTEX_SHADER = `
 attribute vec2 a_position;
@@ -63,7 +64,6 @@ void main() {
     if (i >= u_count) break;
 
     vec2 source = u_sources[i].xy / u_resolution;
-    source.y = 1.0 - source.y;
 
     float age = u_time - u_sources[i].z;
     if (age < 0.0) continue;
@@ -87,7 +87,6 @@ void main() {
   vec3 reveal = texture2D(u_reveal, covered).rgb;
 
   vec2 cursor = u_cursor / u_resolution;
-  cursor.y = 1.0 - cursor.y;
   vec2 toCursor = vec2(
     (uv.x - cursor.x) * u_resolution.x,
     (uv.y - cursor.y) * u_resolution.y
@@ -149,7 +148,14 @@ function createProgram(gl: WebGLRenderingContext): WebGLProgram | null {
   gl.attachShader(program, fragment);
   gl.linkProgram(program);
 
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+  const linked = gl.getProgramParameter(program, gl.LINK_STATUS);
+
+  // Os objetos de shader não são mais necessários após o link bem-sucedido;
+  // o programa já retém o que precisa.
+  gl.deleteShader(vertex);
+  gl.deleteShader(fragment);
+
+  if (!linked) {
     gl.deleteProgram(program);
     return null;
   }
@@ -251,10 +257,12 @@ export default function HeroRippleCanvas({
     const state = createRippleState();
     const sourceData = new Float32Array(MAX_SOURCES * 3);
     const strengthData = new Float32Array(MAX_SOURCES);
-    const cursor = { x: -9999, y: -9999 };
+    const cursor = { x: OFFSCREEN, y: OFFSCREEN };
     const start = performance.now();
     let textureAspect = 1;
     let ready = false;
+    let baseTexture: WebGLTexture | null = null;
+    let revealTexture: WebGLTexture | null = null;
 
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
@@ -316,17 +324,27 @@ export default function HeroRippleCanvas({
 
     const handlePointerMove = (event: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
+      const inside =
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom;
+
+      if (!inside) {
+        // Sai do hero: o rastro para de crescer e as ondas vivas decaem sozinhas.
+        if (cursor.x !== OFFSCREEN) {
+          cursor.x = OFFSCREEN;
+          cursor.y = OFFSCREEN;
+          state.last = null;
+          schedule();
+        }
+        return;
+      }
+
       const ratio = canvas.width / Math.max(1, rect.width);
       cursor.x = (event.clientX - rect.left) * ratio;
       cursor.y = (event.clientY - rect.top) * ratio;
       advanceRipples(state, cursor.x, cursor.y, performance.now());
-      schedule();
-    };
-
-    const handlePointerLeave = () => {
-      cursor.x = -9999;
-      cursor.y = -9999;
-      state.last = null;
       schedule();
     };
 
@@ -335,8 +353,8 @@ export default function HeroRippleCanvas({
         if (disposed) return;
 
         textureAspect = base.naturalWidth / Math.max(1, base.naturalHeight);
-        createTexture(gl, base, 0);
-        createTexture(gl, reveal, 1);
+        baseTexture = createTexture(gl, base, 0);
+        revealTexture = createTexture(gl, reveal, 1);
         gl.uniform1i(uniforms.base, 0);
         gl.uniform1i(uniforms.reveal, 1);
 
@@ -349,15 +367,15 @@ export default function HeroRippleCanvas({
       });
 
     window.addEventListener("pointermove", handlePointerMove);
-    window.addEventListener("pointerleave", handlePointerLeave);
     window.addEventListener("resize", schedule);
 
     return () => {
       disposed = true;
       if (frame !== null) cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("pointerleave", handlePointerLeave);
       window.removeEventListener("resize", schedule);
+      if (baseTexture) gl.deleteTexture(baseTexture);
+      if (revealTexture) gl.deleteTexture(revealTexture);
       gl.deleteProgram(program);
       gl.deleteBuffer(buffer);
     };
