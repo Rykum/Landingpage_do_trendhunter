@@ -5,8 +5,13 @@ import {
   type PointerEvent as ReactPointerEvent,
   useEffect,
   useRef,
+  useState,
+  useSyncExternalStore,
 } from "react";
 import { easeTo, relativePoint, type RevealPoint } from "./hero-motion";
+import GlassSurface from "./GlassSurface";
+import HeroRippleCanvas, { isWebglAvailable } from "./HeroRippleCanvas";
+import { CONTACT, HERO } from "./site-content";
 
 type RevealStyle = CSSProperties & {
   "--reveal-x": string;
@@ -17,6 +22,16 @@ type RevealStyle = CSSProperties & {
 const OPEN_RADIUS = 180;
 const TOUCH_VISIBLE_MS = 720;
 const SETTLE_EPSILON = 0.1;
+const REVEAL_FEATHER = 54;
+
+// Detecção client-only via useSyncExternalStore. Um useEffect com
+// setState no corpo violaria react-hooks/set-state-in-effect, e o
+// snapshot de servidor `false` evita divergência de hidratação.
+const subscribeToNothing = () => () => {};
+const readCanvasSupport = () =>
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+  isWebglAvailable();
+const readServerCanvasSupport = () => false;
 
 export default function CircularRevealHero() {
   const heroRef = useRef<HTMLElement>(null);
@@ -27,6 +42,12 @@ export default function CircularRevealHero() {
   const touchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const animationFrame = useRef<number | null>(null);
   const renderFrame = useRef<(() => void) | null>(null);
+  const useCanvas = useSyncExternalStore(
+    subscribeToNothing,
+    readCanvasSupport,
+    readServerCanvasSupport,
+  );
+  const [canvasReady, setCanvasReady] = useState(false);
 
   const scheduleFrame = () => {
     if (animationFrame.current !== null) return;
@@ -151,9 +172,10 @@ export default function CircularRevealHero() {
     <section
       ref={heroRef}
       id="top"
-      aria-label="Experiência de abertura"
+      aria-label="Trend Hunter"
       className="reveal-hero"
       data-testid="circular-reveal-hero"
+      data-mode={canvasReady ? "canvas" : "css"}
       style={initialStyle}
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
@@ -162,6 +184,44 @@ export default function CircularRevealHero() {
     >
       <div className="hero-image hero-image--base" role="presentation" />
       <div className="hero-image hero-image--reveal" role="presentation" />
+      {useCanvas ? (
+        <HeroRippleCanvas
+          revealRadius={OPEN_RADIUS}
+          feather={REVEAL_FEATHER}
+          onReady={() => setCanvasReady(true)}
+        />
+      ) : null}
+
+      <GlassSurface
+        className="hero-panel"
+        radius={36}
+        bezel={22}
+        blur={3}
+        chromatic
+      >
+        <p className="hero-panel__eyebrow">{HERO.eyebrow}</p>
+        <h1 className="hero-panel__title">{HERO.title}</h1>
+        <p className="hero-panel__subtitle">{HERO.subtitle}</p>
+        <p className="hero-panel__support">{HERO.support}</p>
+        <div className="hero-panel__actions">
+          <a
+            className="button button--primary"
+            href={CONTACT.whatsapp}
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            {HERO.primaryCta}
+          </a>
+          <a
+            className="button button--ghost"
+            href={CONTACT.app}
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            {HERO.secondaryCta} →
+          </a>
+        </div>
+      </GlassSurface>
     </section>
   );
 }

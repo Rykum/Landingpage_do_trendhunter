@@ -15,7 +15,7 @@ describe("Page", () => {
     );
     expect(screen.getByTestId("circular-reveal-hero")).toHaveAttribute(
       "aria-label",
-      "Experiência de abertura",
+      "Trend Hunter",
     );
     expect(screen.getByTestId("landing-section-vision")).toBeInTheDocument();
     expect(screen.getByTestId("landing-section-features")).toBeInTheDocument();

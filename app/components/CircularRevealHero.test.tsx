@@ -269,3 +269,36 @@ describe("CircularRevealHero", () => {
     expect(hero.style.getPropertyValue("--reveal-radius")).toBe("0px");
   });
 });
+
+describe("CircularRevealHero glass panel", () => {
+  it("announces the product promise as the page heading", () => {
+    render(<CircularRevealHero />);
+
+    expect(
+      screen.getByRole("heading", {
+        level: 1,
+        name: /Pare de correr atrás da informação/,
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("sends the primary CTA to WhatsApp and the secondary one to the app", () => {
+    render(<CircularRevealHero />);
+
+    expect(
+      screen.getByRole("link", { name: /Falar no WhatsApp/ }),
+    ).toHaveAttribute("href", "https://wa.me/5545999785734");
+    expect(
+      screen.getByRole("link", { name: /Ver o Trend Hunter/ }),
+    ).toHaveAttribute("href", "https://trend-hunter-seven.vercel.app");
+  });
+
+  it("stays on the CSS reveal where WebGL is unavailable", () => {
+    render(<CircularRevealHero />);
+
+    expect(screen.getByTestId("circular-reveal-hero")).toHaveAttribute(
+      "data-mode",
+      "css",
+    );
+  });
+});
