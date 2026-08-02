@@ -42,9 +42,9 @@ export const PROBLEM = {
     title: "Com o Trend Hunter",
     items: [
       "O alerta chega pronto, sem você procurar.",
-      "Vem explicado: o que aconteceu e por que importa.",
       "Chega na hora em que ainda dá para agir.",
       "Roda 24/7, mesmo quando você não está olhando.",
+      "Vem explicado: o que aconteceu e por que importa.",
     ],
   },
 } as const;
@@ -94,9 +94,144 @@ export const HOW = {
   ],
 } as const;
 
+export const TRANSITION = {
+  line: "A internet não para quando você fecha o app.",
+  support: "Alguma coisa precisa continuar olhando.",
+} as const;
+
+export const ALERT = {
+  eyebrow: "A entrega",
+  title: "É assim que o achado chega até você.",
+  stages: [
+    {
+      label: "Você define",
+      title: "O critério é seu",
+      body: "Humor, memes, POV — o nicho que a criadora acompanha. Podia ser um concorrente, um produto ou um tema.",
+    },
+    {
+      label: "A IA varre",
+      title: "Sem pausa, em várias fontes",
+      body: "TikTok, Instagram, YouTube, catálogos e sites especializados, filtrados pelo que você pediu.",
+    },
+    {
+      label: "Você recebe",
+      title: "O alerta chega explicado",
+      body: "No canal do Telegram, com o link direto e o contexto junto.",
+    },
+  ],
+  sources: [
+    "TikTok",
+    "Instagram",
+    "YouTube",
+    "Catálogos e lojas",
+    "Sites e canais",
+  ],
+  /*
+   * Alerta real entregue no canal de um cliente, transcrito do print em
+   * public/trendhunter.jpeg. Nenhum valor aqui é ilustrativo — se algum dado
+   * precisar mudar, o print precisa mudar junto.
+   */
+  sample: {
+    headline: "Novo vídeo em ascensão!",
+    platformLabel: "Plataforma",
+    platform: "YouTube",
+    scoreLabel: "Score",
+    score: 48,
+    scoreMax: 100,
+    publishedLabel: "Publicado",
+    published: "19 horas atrás",
+    metrics: [
+      { label: "Visualizações", value: "222.6K" },
+      { label: "Curtidas", value: "11.7K" },
+      { label: "Comentários", value: "148" },
+    ],
+    topicLabel: "Tema",
+    topic: "POV: Mundo Invertido",
+    tags: [
+      "#foryou",
+      "#memes",
+      "#humor",
+      "#fyp",
+      "#robloxanimation",
+      "#shorts",
+    ],
+    time: "13:04",
+    caption: "Alerta real enviado no canal de um cliente.",
+    proofHref: "/trendhunter.jpeg",
+    proofLabel: "Ver o print original",
+  },
+} as const;
+
+export const PROOF = {
+  eyebrow: "Dossiê",
+  title: "O que dá para conferir antes de falar com a gente.",
+  entries: [
+    {
+      label: "Fontes monitoradas",
+      value:
+        "TikTok, Instagram, YouTube, catálogos e lojas, sites e canais especializados.",
+    },
+    {
+      label: "O que cada alerta carrega",
+      value:
+        "Plataforma, score de 0 a 100, tempo desde a publicação, audiência, tema, hashtags e link direto.",
+    },
+    { label: "Entrega", value: "Canal do Telegram configurável." },
+    { label: "Frequência", value: "24 horas por dia, 7 dias por semana." },
+  ],
+  // Uso do nome autorizado pela criadora. Se a autorização cair, este campo
+  // volta a null e a linha inteira deixa de renderizar.
+  client: {
+    label: "Em operação com",
+    name: "Fractus.Vamp",
+    href: "https://fractusvamp.vercel.app",
+  } as { label: string; name: string; href: string } | null,
+  // TODO: preencher quando houver número auditável de clientes ativos.
+  clientCount: null as string | null,
+  // TODO: preencher com depoimento textual autorizado (nome + citação).
+  testimonial: null as { name: string; quote: string } | null,
+} as const;
+
+export const OBJECTIONS = {
+  eyebrow: "Antes de você perguntar",
+  title: "O que você provavelmente está pensando agora.",
+  items: [
+    {
+      question: "Vou ter que aprender mais uma ferramenta?",
+      answer:
+        "Não existe painel para aprender. O alerta chega no Telegram, no mesmo lugar onde você já conversa todo dia.",
+    },
+    {
+      question: "Serve para o meu nicho?",
+      answer:
+        "O critério é seu. Nicho, concorrente, produto ou tema — a varredura segue o que você definir, não uma lista pronta.",
+    },
+    {
+      question: "E o que eu faço quando o alerta chega?",
+      answer:
+        "Ele já vem com o contexto: o que aconteceu, as métricas daquele momento e o link direto para a fonte. A decisão leva segundos.",
+    },
+    {
+      question: "Só serve para vídeo viral?",
+      answer:
+        "Não. A mesma varredura acompanha queda de preço, volta de estoque, cupom novo e informação sob medida.",
+    },
+  ],
+  // TODO: preencher quando houver preço definido. Enquanto for null, a
+  // objeção de custo não é renderizada.
+  pricing: null as { question: string; answer: string } | null,
+} as const;
+
+export const FOOTER = {
+  tagline: "Monitoramento com IA, 24 horas por dia.",
+  navLabel: "Rodapé",
+} as const;
+
 export const FINAL_CTA = {
   title: "Chega de descobrir depois.",
   body: "Fale com a gente e configure o seu monitoramento hoje.",
   whatsappLabel: "Falar no WhatsApp",
   telegramLabel: "Entrar no canal do Telegram",
+  reassurance: "Conversa direta no WhatsApp. Sem cadastro, sem instalação.",
+  secondaryLabel: "Ver o Trend Hunter",
 } as const;
