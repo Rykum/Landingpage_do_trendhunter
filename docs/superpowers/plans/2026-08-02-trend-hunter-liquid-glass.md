@@ -1182,7 +1182,7 @@ git commit -m "feat: extract reusable GlassSurface with specular and chromatic f
 
 ### Task 5: Estado das ondas
 
-Matemática da esteira, isolada do WebGL para poder ser testada. As constantes exportadas aqui são as mesmas literais escritas no shader da Task 6 — GLSL não importa TypeScript, então elas existem em dois lugares e precisam bater.
+Matemática da esteira, isolada do WebGL para poder ser testada. Este módulo é a **única** fonte das constantes de onda: o shader da Task 6 as interpola no template string via `glslFloat`, em vez de repetir os números.
 
 **Files:**
 - Create: `app/components/hero-ripple.ts`
@@ -1199,6 +1199,7 @@ Matemática da esteira, isolada do WebGL para poder ser testada. As constantes e
   - `advanceRipples(state: RippleState, x: number, y: number, now: number): boolean` — muta `state`, devolve `true` se nasceu uma fonte. `now` em milissegundos.
   - `rippleAmplitude(distance: number, ageSeconds: number): number`
   - `totalAmplitude(state: RippleState, nowSeconds: number): number`
+  - `glslFloat(value: number): string` — formata um número como literal `float` de GLSL. Necessário porque `62` não é literal válido em GLSL; precisa ser `62.0`.
 
 - [ ] **Step 1: Escrever os testes que falham**
 
@@ -1209,11 +1210,24 @@ import { describe, expect, it } from "vitest";
 import {
   advanceRipples,
   createRippleState,
+  glslFloat,
   MAX_SOURCES,
   rippleAmplitude,
   SPAWN_DISTANCE,
   totalAmplitude,
 } from "./hero-ripple";
+
+describe("glslFloat", () => {
+  it("gives whole numbers the decimal point GLSL requires", () => {
+    expect(glslFloat(62)).toBe("62.0");
+    expect(glslFloat(9)).toBe("9.0");
+  });
+
+  it("leaves fractional values alone", () => {
+    expect(glslFloat(7.5)).toBe("7.5");
+    expect(glslFloat(0.01)).toBe("0.01");
+  });
+});
 
 describe("advanceRipples", () => {
   it("treats the first sample as a reference, not as a wave", () => {
@@ -1332,9 +1346,8 @@ export const MAX_SPEED = 2.5;
 /** Piso de força, para que um movimento lento ainda deixe rastro. */
 export const MIN_STRENGTH = 0.15;
 
-// Constantes de forma da onda. Estas quatro estão duplicadas literalmente
-// no fragment shader de HeroRippleCanvas.tsx — GLSL não importa TypeScript.
-// Ao ajustar qualquer uma, ajuste também lá.
+// Constantes de forma da onda. O fragment shader de HeroRippleCanvas.tsx
+// interpola estes valores via glslFloat — não os repita lá.
 export const FREQ = 62;
 export const WAVE_SPEED = 7.5;
 export const FALLOFF = 9;
@@ -1364,6 +1377,14 @@ const clamp = (value: number, min: number, max: number) =>
 
 export function createRippleState(): RippleState {
   return { sources: [], next: 0, count: 0, last: null, travelled: 0 };
+}
+
+/**
+ * Formata um número como literal `float` de GLSL.
+ * `62` é inteiro em GLSL e não compila onde se espera float; precisa ser `62.0`.
+ */
+export function glslFloat(value: number): string {
+  return Number.isInteger(value) ? `${value}.0` : `${value}`;
 }
 
 /**
@@ -1512,10 +1533,16 @@ Crie `app/components/HeroRippleCanvas.tsx`:
 import { useEffect, useRef } from "react";
 import {
   advanceRipples,
+  AMPLITUDE,
   createRippleState,
+  DECAY,
+  FALLOFF,
+  FREQ,
+  glslFloat,
   IDLE_EPSILON,
   MAX_SOURCES,
   totalAmplitude,
+  WAVE_SPEED,
 } from "./hero-ripple";
 
 const BASE_TEXTURE = "/hero-base.webp";
@@ -1531,7 +1558,8 @@ void main() {
 }
 `;
 
-// FREQ, WAVE_SPEED, FALLOFF, DECAY e AMPLITUDE espelham hero-ripple.ts.
+// As constantes de onda vêm de hero-ripple.ts, interpoladas como literais
+// float. Nenhum número de forma da onda é escrito duas vezes.
 const FRAGMENT_SHADER = `
 precision highp float;
 
@@ -1549,11 +1577,11 @@ uniform int u_count;
 uniform vec3 u_sources[${MAX_SOURCES}];
 uniform float u_strength[${MAX_SOURCES}];
 
-const float FREQ = 62.0;
-const float WAVE_SPEED = 7.5;
-const float FALLOFF = 9.0;
-const float DECAY = 2.2;
-const float AMPLITUDE = 0.010;
+const float FREQ = ${glslFloat(FREQ)};
+const float WAVE_SPEED = ${glslFloat(WAVE_SPEED)};
+const float FALLOFF = ${glslFloat(FALLOFF)};
+const float DECAY = ${glslFloat(DECAY)};
+const float AMPLITUDE = ${glslFloat(AMPLITUDE)};
 
 void main() {
   vec2 uv = vec2(v_uv.x, 1.0 - v_uv.y);
