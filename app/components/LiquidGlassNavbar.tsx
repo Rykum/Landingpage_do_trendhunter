@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { createDisplacementMapDataUrl } from "./liquid-glass";
+import { createGlassMaps } from "./liquid-glass";
 
 const FILTER_ID = "liquid-glass-navbar-filter";
 const DISPLACEMENT_SCALE = 18;
@@ -40,7 +40,7 @@ export default function LiquidGlassNavbar(): React.JSX.Element {
       frame = requestAnimationFrame(() => {
         frame = null;
         const { width, height } = capsule.getBoundingClientRect();
-        setMapUrl(createDisplacementMapDataUrl(width, height, DISPLACEMENT_SCALE));
+        setMapUrl(createGlassMaps(width, height, { bezel: DISPLACEMENT_SCALE, radius: height / 2 }).displacement);
       });
     };
 
