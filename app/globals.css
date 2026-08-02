@@ -1,4 +1,5 @@
-@layer reset, page;
+@layer reset, page, sections;
+@import "./styles/sections.css";
 
 @layer reset {
   *,
@@ -51,11 +52,30 @@
     --accent: #8959ff;
     --glass-radius: 28px;
 
+    --night: #050210;
+    --surface-2: #100827;
+    --ink-faint: rgb(247 245 255 / 42%);
+    --signal-hot: #ff2f9c;
+    --signal-cool: #4fc8ff;
+    --hairline: rgb(255 255 255 / 10%);
+    --hairline-strong: rgb(255 255 255 / 18%);
+
+    --rail: max(5vw, calc((100vw - 76rem) / 2));
+    --rhythm: clamp(5rem, 12vh, 9rem);
+
+    --ease-signal: cubic-bezier(0.22, 0.61, 0.36, 1);
+    --dur-fast: 160ms;
+    --dur-mid: 420ms;
+    --dur-slow: 900ms;
+
     --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, system-ui,
       sans-serif;
     --step-display: clamp(2.6rem, 6vw, 5.5rem);
     --step-title: clamp(1.9rem, 3.6vw, 3rem);
     --step-lead: clamp(1.1rem, 2vw, 1.5rem);
+    --step-mega: clamp(3rem, 11vw, 9rem);
+    --step-quote: clamp(1.5rem, 3vw, 2.4rem);
+    --step-label: 0.78rem;
   }
 
   html {
@@ -84,7 +104,7 @@
     text-wrap: balance;
   }
 
-  .landing-section__title {
+  .section__title {
     max-width: 20ch;
     font-size: var(--step-title);
     font-weight: 650;
@@ -101,7 +121,7 @@
   }
 
   .hero-panel__eyebrow,
-  .landing-section__eyebrow {
+  .section__eyebrow {
     font-size: 0.78rem;
     font-weight: 600;
     letter-spacing: 0.14em;
@@ -110,28 +130,9 @@
   }
 
   .hero-panel__support,
-  .pillar-card p,
-  .step-list__item p,
-  .problem-card li,
-  .final-cta p {
+  .section__body {
     max-width: 62ch;
     color: var(--ink-dim);
-  }
-
-  .step-list__number {
-    font-variant-numeric: tabular-nums;
-    font-size: 0.95rem;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    color: rgb(179 156 255 / 92%);
-  }
-
-  .pillar-card h3,
-  .problem-card h3,
-  .step-list__item h3 {
-    font-size: 1.15rem;
-    font-weight: 620;
-    letter-spacing: -0.015em;
   }
 
   /* --- Superfície de vidro -------------------------------------------- */
@@ -370,122 +371,7 @@
     pointer-events: auto;
   }
 
-  /* --- Seções ----------------------------------------------------------- */
-
-  .landing-section {
-    display: grid;
-    align-content: center;
-    gap: clamp(1.75rem, 4vw, 3rem);
-    min-height: 76svh;
-    padding: clamp(4rem, 9vw, 8rem) max(4vw, calc((100vw - 72rem) / 2));
-    scroll-margin-top: 6rem;
-    background:
-      radial-gradient(circle at 14% 18%, rgb(80 167 255 / 20%), transparent 40%),
-      radial-gradient(circle at 86% 78%, rgb(224 58 255 / 18%), transparent 44%),
-      var(--surface);
-  }
-
-  .landing-section__header {
-    display: grid;
-    gap: 0.75rem;
-  }
-
-  .problem-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
-  }
-
-  .problem-card {
-    display: grid;
-    gap: 1rem;
-    align-content: start;
-    padding: clamp(1.5rem, 3vw, 2.25rem);
-  }
-
-  .problem-card ul {
-    display: grid;
-    gap: 0.75rem;
-  }
-
-  .problem-card li {
-    padding-left: 1.5rem;
-    background-position: 0 0.6rem;
-    background-repeat: no-repeat;
-  }
-
-  .problem-card--before li::before {
-    margin-left: -1.5rem;
-    padding-right: 0.75rem;
-    color: rgb(255 138 138 / 90%);
-    content: "×";
-  }
-
-  .problem-card--after li::before {
-    margin-left: -1.5rem;
-    padding-right: 0.75rem;
-    color: rgb(126 231 178 / 90%);
-    content: "→";
-  }
-
-  .pillar-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1.25rem;
-  }
-
-  .pillar-card {
-    display: grid;
-    gap: 0.75rem;
-    align-content: start;
-    padding: clamp(1.5rem, 3vw, 2rem);
-  }
-
-  .step-list {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
-  }
-
-  .step-list__item {
-    display: grid;
-    gap: 0.6rem;
-    align-content: start;
-    padding-top: 1.25rem;
-    border-top: 1px solid rgb(255 255 255 / 20%);
-  }
-
-  .landing-section--final {
-    min-height: 60svh;
-    place-items: center;
-  }
-
-  .final-cta {
-    display: grid;
-    gap: 1rem;
-    justify-items: center;
-    width: min(90vw, 44rem);
-    padding: clamp(2rem, 5vw, 3.5rem);
-    text-align: center;
-  }
-
-  .final-cta__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    justify-content: center;
-    margin-top: 0.5rem;
-  }
-
   /* --- Responsivo -------------------------------------------------------- */
-
-  @media (max-width: 860px) {
-    .problem-grid,
-    .pillar-grid,
-    .step-list {
-      grid-template-columns: 1fr;
-    }
-  }
 
   @media (max-width: 700px) {
     .liquid-glass-navbar__capsule {
@@ -502,10 +388,6 @@
     .liquid-glass-navbar__links::-webkit-scrollbar {
       display: none;
     }
-
-    .landing-section {
-      padding-inline: 1.25rem;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -518,8 +400,8 @@
     }
 
     .glass-surface,
-    .landing-section,
-    .landing-section * {
+    .section,
+    .section * {
       transition: none !important;
       animation: none !important;
     }
