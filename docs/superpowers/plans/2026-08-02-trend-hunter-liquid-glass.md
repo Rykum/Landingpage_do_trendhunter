@@ -17,7 +17,9 @@
 - O link do Telegram **não existe ainda**. `CONTACT.telegram` é `null` e o botão correspondente não é renderizado enquanto for `null`. Nunca inventar uma URL de Telegram.
 - Testes ficam ao lado do fonte (`app/components/X.tsx` → `app/components/X.test.tsx`).
 - CSS novo entra dentro de `@layer page` em `app/globals.css`, seguindo o arquivo existente.
-- Todo commit deve deixar `npm test` e `npm run lint` verdes. Se uma tarefa altera uma API consumida por outro arquivo, atualize o consumidor na mesma tarefa.
+- Todo commit deve deixar `npm test` verde. Se uma tarefa altera uma API consumida por outro arquivo, atualize o consumidor na mesma tarefa.
+- **Lint:** o branch já começa com **um** erro pré-existente, `react-hooks/set-state-in-effect` em `app/components/LiquidGlassNavbar.tsx:31`. Ele não foi introduzido por este plano e desaparece na Task 8, quando o navbar vira um componente sem estado. Até lá, `npm run lint` deve reportar esse erro e **nenhum outro**. A partir da Task 8, o lint tem que ficar totalmente limpo.
+- Nunca chame `setState` de forma síncrona no corpo de um `useEffect` — a regra acima trata isso como erro. Dentro de callbacks (`requestAnimationFrame`, listeners, promises) é permitido.
 - Não apagar `public/hero-base.jpg` nem `public/hero-reveal.jpg`.
 - Não adicionar dependências ao `package.json`.
 
@@ -999,7 +1001,6 @@ export default function GlassSurface({
   const filterId = `glass-${reactId.replace(/[^a-zA-Z0-9]/g, "")}`;
 
   const [maps, setMaps] = useState<GlassMaps>(EMPTY_MAPS);
-  const [canRefract, setCanRefract] = useState(false);
 
   useEffect(() => {
     if (
@@ -1009,8 +1010,6 @@ export default function GlassSurface({
     ) {
       return;
     }
-
-    setCanRefract(true);
 
     const element = elementRef.current;
     if (!element) return;
@@ -1041,7 +1040,12 @@ export default function GlassSurface({
     };
   }, [bezel, radius, filterId]);
 
-  const isRefracting = canRefract && maps.displacement !== null;
+  // Sem suporte, o efeito sai cedo e os mapas nunca chegam, então o fallback
+  // de blur do CSS permanece. Um estado separado de "tem suporte" exigiria
+  // setState síncrono dentro do efeito, que a regra react-hooks/set-state-in-effect
+  // do projeto trata como erro. O único setState fica dentro do callback de
+  // requestAnimationFrame, que a regra permite.
+  const isRefracting = maps.displacement !== null;
 
   const rootClassName = [
     "glass-surface",
@@ -1169,7 +1173,14 @@ Expected: PASS, 4 testes.
 - [ ] **Step 5: Rodar lint**
 
 Run: `npm run lint`
-Expected: sem erros.
+Expected: **exatamente um** erro, o pré-existente em `LiquidGlassNavbar.tsx:31`
+(`react-hooks/set-state-in-effect`). Ele já existia antes deste plano começar e
+some na Task 8, quando o navbar vira um componente sem estado.
+
+`GlassSurface.tsx` não pode acrescentar nenhum erro novo. Se o lint apontar
+`set-state-in-effect` dentro de `GlassSurface.tsx`, algum `setState` escapou para
+o corpo do efeito — o único permitido é o de dentro do callback de
+`requestAnimationFrame`.
 
 - [ ] **Step 6: Commit**
 
@@ -1628,17 +1639,24 @@ void main() {
 }
 `;
 
+// Memoizado: a detecção cria um canvas descartável, e useSyncExternalStore
+// no hero relê este valor a cada render.
+let webglSupport: boolean | null = null;
+
 export function isWebglAvailable(): boolean {
+  if (webglSupport !== null) return webglSupport;
   if (typeof document === "undefined") return false;
 
   try {
     const canvas = document.createElement("canvas");
     const context =
       canvas.getContext("webgl") ?? canvas.getContext("experimental-webgl");
-    return context !== null;
+    webglSupport = context !== null;
   } catch {
-    return false;
+    webglSupport = false;
   }
+
+  return webglSupport;
 }
 
 function compile(
@@ -1978,34 +1996,43 @@ Em `app/components/CircularRevealHero.tsx`:
 Acrescente aos imports do topo:
 
 ```tsx
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import GlassSurface from "./GlassSurface";
 import HeroRippleCanvas, { isWebglAvailable } from "./HeroRippleCanvas";
 import { CONTACT, HERO } from "./site-content";
 ```
 
-`useState` deve ser adicionado ao import de `react` que já existe, não duplicado.
+`useState` e `useSyncExternalStore` devem entrar no import de `react` que já
+existe, não em um import duplicado.
 
 Logo abaixo de `const SETTLE_EPSILON = 0.1;` acrescente:
 
 ```tsx
 const REVEAL_FEATHER = 54;
+
+// Detecção client-only via useSyncExternalStore. Um useEffect com
+// setState no corpo violaria react-hooks/set-state-in-effect, e o
+// snapshot de servidor `false` evita divergência de hidratação.
+const subscribeToNothing = () => () => {};
+const readCanvasSupport = () =>
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches &&
+  isWebglAvailable();
+const readServerCanvasSupport = () => false;
 ```
 
-Dentro do componente, junto às outras refs, acrescente o estado de modo:
+Dentro do componente, junto às outras refs, acrescente:
 
 ```tsx
-const [useCanvas, setUseCanvas] = useState(false);
+const useCanvas = useSyncExternalStore(
+  subscribeToNothing,
+  readCanvasSupport,
+  readServerCanvasSupport,
+);
 const [canvasReady, setCanvasReady] = useState(false);
-
-useEffect(() => {
-  const reduceMotion =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  if (!reduceMotion && isWebglAvailable()) setUseCanvas(true);
-}, []);
 ```
+
+`setCanvasReady` é chamado pelo `onReady` do canvas, que dispara de dentro de
+uma promise — callback, não corpo de efeito. O lint aceita.
 
 No JSX de retorno, substitua o bloco `<section>` inteiro por:
 
