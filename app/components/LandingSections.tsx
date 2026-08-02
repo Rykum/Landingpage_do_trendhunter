@@ -1,42 +1,16 @@
 import GlassSurface from "./GlassSurface";
+import NoiseField from "./sections/NoiseField";
 import SignalWatch from "./sections/SignalWatch";
-import { CONTACT, FINAL_CTA, HOW, PILLARS, PROBLEM } from "./site-content";
+import { CONTACT, FINAL_CTA, HOW, PILLARS } from "./site-content";
 
 export default function LandingSections(): React.JSX.Element {
   return (
     <>
       <SignalWatch />
 
-      {/* Seções legadas. Cada task seguinte substitui uma delas. */}
-      <section
-        id="problema"
-        className="landing-section"
-        data-testid="landing-section-problema"
-      >
-        <header className="landing-section__header">
-          <p className="section__eyebrow">{PROBLEM.eyebrow}</p>
-          <h2 className="section__title">{PROBLEM.title}</h2>
-        </header>
-        <div className="problem-grid">
-          <GlassSurface className="problem-card problem-card--before">
-            <h3>{PROBLEM.before.title}</h3>
-            <ul>
-              {PROBLEM.before.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </GlassSurface>
-          <GlassSurface className="problem-card problem-card--after">
-            <h3>{PROBLEM.after.title}</h3>
-            <ul>
-              {PROBLEM.after.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </GlassSurface>
-        </div>
-      </section>
+      <NoiseField />
 
+      {/* Seções legadas. Cada task seguinte substitui uma delas. */}
       <section
         id="recursos"
         className="landing-section"

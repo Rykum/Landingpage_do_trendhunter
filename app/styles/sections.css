@@ -130,4 +130,88 @@
       inset-inline-start: 1rem;
     }
   }
+
+  /* --- 1 · O ruído ------------------------------------------------------- */
+
+  .noise-field {
+    display: grid;
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 5rem);
+    align-items: start;
+  }
+
+  .noise-field__header {
+    position: sticky;
+    top: 7rem;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .noise-field__list {
+    display: grid;
+    gap: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .noise-field__shard {
+    display: grid;
+    gap: 0.5rem;
+    padding-inline-start: 1.5rem;
+    border-inline-start: 1px solid var(--hairline);
+  }
+
+  /*
+   * Estado disperso. Só existe quando há GSAP para desfazê-lo — sem isso o
+   * seletor não casa e os estilhaços nascem alinhados.
+   */
+  .noise-field[data-motion="animated"] .noise-field__shard {
+    opacity: 0.28;
+    transform: translate(var(--shard-x), var(--shard-y))
+      rotate(var(--shard-rotate));
+    will-change: transform, opacity;
+  }
+
+  .noise-field__pain {
+    color: var(--ink-faint);
+    text-decoration: line-through;
+    text-decoration-color: rgb(255 138 138 / 45%);
+    text-decoration-thickness: 1px;
+  }
+
+  .noise-field__gain {
+    color: var(--ink);
+  }
+
+  .noise-field__tag {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: var(--step-label);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .noise-field__tag--before {
+    color: rgb(255 138 138 / 90%);
+  }
+
+  .noise-field__tag--after {
+    color: rgb(126 231 178 / 92%);
+  }
+
+  @media (max-width: 859px) {
+    .noise-field {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .noise-field__header {
+      position: static;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .noise-field[data-motion="animated"] .noise-field__shard {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }
