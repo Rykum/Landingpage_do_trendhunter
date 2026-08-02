@@ -17,11 +17,11 @@ describe("Page", () => {
       "aria-label",
       "Trend Hunter",
     );
-    expect(screen.getByTestId("landing-section-vision")).toBeInTheDocument();
-    expect(screen.getByTestId("landing-section-features")).toBeInTheDocument();
+    expect(screen.getByTestId("landing-section-problema")).toBeInTheDocument();
+    expect(screen.getByTestId("landing-section-recursos")).toBeInTheDocument();
     expect(
-      screen.getByTestId("landing-section-experience"),
+      screen.getByTestId("landing-section-como"),
     ).toBeInTheDocument();
-    expect(screen.getByTestId("landing-section-contact")).toBeInTheDocument();
+    expect(screen.getByTestId("landing-section-contato")).toBeInTheDocument();
   });
 });
