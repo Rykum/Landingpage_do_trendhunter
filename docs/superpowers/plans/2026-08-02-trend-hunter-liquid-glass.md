@@ -506,7 +506,7 @@ describe("getDisplacementMapSize", () => {
 });
 
 describe("createGlassMaps", () => {
-  it("returns empty maps when canvas rasterization fails", () => {
+  it("returns empty maps but keeps the geometric scale when rasterization fails", () => {
     const canvas = {
       getContext: vi.fn(() => null),
     } as unknown as HTMLCanvasElement;
@@ -515,11 +515,13 @@ describe("createGlassMaps", () => {
       .mockImplementation(() => canvas);
 
     try {
-      expect(createGlassMaps(320, 56, { bezel: 8, radius: 28 })).toEqual({
-        displacement: null,
-        specular: null,
-        scale: 0,
-      });
+      const maps = createGlassMaps(320, 56, { bezel: 8, radius: 28 });
+
+      expect(maps.displacement).toBeNull();
+      expect(maps.specular).toBeNull();
+      // `scale` é geometria pura — sai da LUT e da espessura do bisel, sem
+      // depender de canvas. Continua válido mesmo sem conseguir rasterizar.
+      expect(maps.scale).toBeGreaterThan(0);
     } finally {
       createElement.mockRestore();
     }
@@ -534,7 +536,7 @@ describe("createGlassMaps", () => {
 });
 ```
 
-Nota sobre o último teste: jsdom implementa `canvas.getContext("2d")` como `null` por padrão sem o pacote `canvas`. Se `createGlassMaps` retornar `scale: 0` em ambos os casos, o teste falha corretamente e indica que `scale` precisa ser calculado **antes** de tentar rasterizar. Implemente nessa ordem.
+Nota sobre os dois últimos testes: jsdom não implementa rasterização de canvas — `getContext("2d")` devolve `null`. Logo **os dois** caem no caminho de falha de rasterização, e é por isso que `scale` precisa ser calculado **antes** de qualquer tentativa de rasterizar. `scale` descreve a geometria do vidro (pico da LUT × espessura do bisel), não o resultado do desenho; um `scale` zerado por falha de canvas tornaria os dois testes mutuamente impossíveis. Implemente nessa ordem.
 
 - [ ] **Step 2: Rodar os testes para ver falhar**
 
