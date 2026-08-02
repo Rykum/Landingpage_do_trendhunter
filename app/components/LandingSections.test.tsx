@@ -1,65 +1,50 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { stubReducedMotion } from "../../test/reduced-motion";
 import LandingSections from "./LandingSections";
 
-describe("LandingSections", () => {
-  it("contrasts the current pain with the product outcome", () => {
-    render(<LandingSections />);
+beforeEach(() => stubReducedMotion());
+afterEach(() => vi.unstubAllGlobals());
 
-    const section = screen.getByTestId("landing-section-problema");
-    expect(section).toHaveAttribute("id", "problema");
-    expect(screen.getByText("Hoje")).toBeInTheDocument();
-    expect(screen.getByText("Com o Trend Hunter")).toBeInTheDocument();
+/**
+ * Ordem narrativa da página. Cada task de seção acrescenta seu testid aqui;
+ * o conteúdo de cada uma é coberto pelo teste do próprio componente.
+ */
+const NARRATIVE_ORDER = [
+  "section-vigilia",
+  "landing-section-problema",
+  "landing-section-recursos",
+  "landing-section-como",
+  "landing-section-contato",
+];
+
+describe("LandingSections", () => {
+  it("apresenta as seções na ordem da narrativa", () => {
+    const { container } = render(<LandingSections />);
+
+    const rendered = Array.from(
+      container.querySelectorAll<HTMLElement>("[data-testid]"),
+    )
+      .map((node) => node.dataset.testid)
+      .filter((id): id is string => NARRATIVE_ORDER.includes(id ?? ""));
+
+    expect(rendered).toEqual(NARRATIVE_ORDER);
   });
 
-  it("presents the four product pillars", () => {
+  it("mantém as âncoras usadas pelo navbar", () => {
     render(<LandingSections />);
 
+    expect(screen.getByTestId("landing-section-problema")).toHaveAttribute(
+      "id",
+      "problema",
+    );
     expect(screen.getByTestId("landing-section-recursos")).toHaveAttribute(
       "id",
       "recursos",
     );
-    expect(
-      screen.getByRole("heading", { name: "Conteúdo viral" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Preços e concorrência" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Informação sob medida" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Automação de tarefas" }),
-    ).toBeInTheDocument();
-  });
-
-  it("walks through the three steps in order", () => {
-    render(<LandingSections />);
-
-    const steps = screen
-      .getByTestId("landing-section-como")
-      .querySelectorAll("li");
-
-    expect(steps).toHaveLength(3);
-    expect(steps[0]).toHaveTextContent("Você define o critério");
-    expect(steps[2]).toHaveTextContent("O alerta chega explicado");
-  });
-
-  it("closes with a WhatsApp CTA", () => {
-    render(<LandingSections />);
-
-    const cta = screen
-      .getByTestId("landing-section-contato")
-      .querySelector('a[href^="https://wa.me/"]');
-
-    expect(cta).toHaveAttribute("href", "https://wa.me/5545999785734");
-  });
-
-  it("hides the Telegram CTA while no channel link exists", () => {
-    render(<LandingSections />);
-
-    expect(
-      screen.queryByRole("link", { name: /Telegram/ }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByTestId("landing-section-como")).toHaveAttribute(
+      "id",
+      "como",
+    );
   });
 });

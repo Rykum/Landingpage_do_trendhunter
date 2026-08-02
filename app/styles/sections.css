@@ -66,4 +66,68 @@
     outline-offset: 3px;
     border-radius: 4px;
   }
+
+  /* --- 0 · A vigília ----------------------------------------------------- */
+
+  .signal-watch {
+    display: grid;
+    align-content: center;
+    gap: 1rem;
+    min-height: 60svh;
+    /* Continua o preto da hero e desce até o tom da página. */
+    background: linear-gradient(180deg, #070311 0%, var(--night) 70%);
+  }
+
+  .signal-watch__thread {
+    position: absolute;
+    inset-block: 12% 0;
+    /* Alinhado à goteira, não ao texto: o fio vem de fora da composição. */
+    inset-inline-start: calc(var(--rail) / 2);
+    width: 1px;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--hairline-strong) 30%,
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  .signal-watch__spark {
+    position: absolute;
+    inset-inline-start: -2px;
+    top: 0;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px 2px rgb(137 89 255 / 55%);
+    /* O GSAP move isto no scroll. Sem GSAP, fica parado no topo do fio. */
+    will-change: transform;
+  }
+
+  .signal-watch__line {
+    max-width: 18ch;
+    font-size: var(--step-title);
+    font-weight: 650;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .signal-watch__support {
+    font-size: var(--step-lead);
+    font-weight: 500;
+    color: var(--ink-faint);
+  }
+
+  @media (max-width: 700px) {
+    .signal-watch {
+      min-height: 50svh;
+    }
+
+    .signal-watch__thread {
+      inset-inline-start: 1rem;
+    }
+  }
 }

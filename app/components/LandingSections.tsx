@@ -1,17 +1,21 @@
 import GlassSurface from "./GlassSurface";
+import SignalWatch from "./sections/SignalWatch";
 import { CONTACT, FINAL_CTA, HOW, PILLARS, PROBLEM } from "./site-content";
 
 export default function LandingSections(): React.JSX.Element {
   return (
     <>
+      <SignalWatch />
+
+      {/* Seções legadas. Cada task seguinte substitui uma delas. */}
       <section
         id="problema"
         className="landing-section"
         data-testid="landing-section-problema"
       >
         <header className="landing-section__header">
-          <p className="landing-section__eyebrow">{PROBLEM.eyebrow}</p>
-          <h2 className="landing-section__title">{PROBLEM.title}</h2>
+          <p className="section__eyebrow">{PROBLEM.eyebrow}</p>
+          <h2 className="section__title">{PROBLEM.title}</h2>
         </header>
         <div className="problem-grid">
           <GlassSurface className="problem-card problem-card--before">
@@ -39,16 +43,12 @@ export default function LandingSections(): React.JSX.Element {
         data-testid="landing-section-recursos"
       >
         <header className="landing-section__header">
-          <p className="landing-section__eyebrow">{PILLARS.eyebrow}</p>
-          <h2 className="landing-section__title">{PILLARS.title}</h2>
+          <p className="section__eyebrow">{PILLARS.eyebrow}</p>
+          <h2 className="section__title">{PILLARS.title}</h2>
         </header>
         <div className="pillar-grid">
           {PILLARS.items.map((pillar) => (
-            <GlassSurface
-              key={pillar.title}
-              as="article"
-              className="pillar-card"
-            >
+            <GlassSurface key={pillar.title} as="article" className="pillar-card">
               <h3>{pillar.title}</h3>
               <p>{pillar.body}</p>
             </GlassSurface>
@@ -62,8 +62,8 @@ export default function LandingSections(): React.JSX.Element {
         data-testid="landing-section-como"
       >
         <header className="landing-section__header">
-          <p className="landing-section__eyebrow">{HOW.eyebrow}</p>
-          <h2 className="landing-section__title">{HOW.title}</h2>
+          <p className="section__eyebrow">{HOW.eyebrow}</p>
+          <h2 className="section__title">{HOW.title}</h2>
         </header>
         <ol className="step-list">
           {HOW.steps.map((step) => (
@@ -82,7 +82,7 @@ export default function LandingSections(): React.JSX.Element {
         data-testid="landing-section-contato"
       >
         <GlassSurface className="final-cta" radius={36} bezel={22}>
-          <h2 className="landing-section__title">{FINAL_CTA.title}</h2>
+          <h2 className="section__title">{FINAL_CTA.title}</h2>
           <p>{FINAL_CTA.body}</p>
           <div className="final-cta__actions">
             <a
