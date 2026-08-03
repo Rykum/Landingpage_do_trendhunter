@@ -7,14 +7,19 @@ import AlertCard from "./AlertCard";
 
 /**
  * Marca de cada fonte monitorada, em `public/marcas/` (ver o README de lá).
- * `Catálogos e lojas` reaproveita o glifo genérico de caixa; `Sites e canais`
- * usa um glifo próprio de transmissão, já que nenhum dos dois é uma marca.
+ * `Catálogos e lojas` usa o glifo genérico de caixa (`caixa.svg`), não
+ * `mercadolivre.svg` — esse é o logo (hoje placeholder) de uma plataforma
+ * específica, usado na órbita de `SourceOrbit`. Se os dois apontassem para
+ * o mesmo arquivo, trocar `mercadolivre.svg` pelo logo real faria a marca
+ * do Mercado Livre aparecer sob o rótulo genérico "Catálogos e lojas".
+ * `Sites e canais` usa um glifo próprio de transmissão, já que nenhum dos
+ * dois é uma marca.
  */
 const SOURCE_MARKS: Record<string, string> = {
   TikTok: "/marcas/tiktok.svg",
   Instagram: "/marcas/instagram.svg",
   YouTube: "/marcas/youtube.svg",
-  "Catálogos e lojas": "/marcas/mercadolivre.svg",
+  "Catálogos e lojas": "/marcas/caixa.svg",
   "Sites e canais": "/marcas/canais.svg",
 };
 
@@ -148,6 +153,7 @@ export default function AlertShowcase(): React.JSX.Element {
                       className="alert-showcase__source-mark"
                       aria-hidden="true"
                     >
+                      {/* eslint-disable-next-line @next/next/no-img-element -- SVG local estático (public/marcas/), next/image não otimiza vetor. */}
                       <img src={markSrc} alt="" />
                     </span>
                   )}

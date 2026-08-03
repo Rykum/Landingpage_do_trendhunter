@@ -38,9 +38,10 @@ export default function CrystalScene(): React.JSX.Element {
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-      // Enquadramento com folga: o objeto tem meia-altura 1.35 e o tronco
-      // de visão, 1.93 neste z. Sem essa margem ele é cortado quando a
-      // caixa muda de proporção.
+      // Enquadramento com folga: o objeto tem meia-altura 1.208 (vértice
+      // extremo do icosaedro em t/√(1+t²) ≈ 0.8507, escalado por 1.42) e o
+      // tronco de visão, 1.93 neste z — 59% de clearance. Sem essa margem
+      // ele é cortado quando a caixa muda de proporção.
       camera.position.set(0, 0, 5.6);
 
       // Ambiente procedural: um degradê da paleta da marca vira o env map

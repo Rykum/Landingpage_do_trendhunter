@@ -21,7 +21,7 @@ export default function PillarOrbit(): React.JSX.Element {
   // `data-cycling` é mutado direto no DOM via ref, não por estado do React:
   // marcar o estado dentro do próprio efeito que o dispara é o que o lint
   // (react-hooks/set-state-in-effect) rejeita, e o mesmo padrão já é usado
-  // em AlertShowcase para `data-motion`.
+  // em NoiseField para `data-motion`.
   useEffect(() => {
     const root = rootRef.current;
     if (prefersReducedMotion() || !root) return;

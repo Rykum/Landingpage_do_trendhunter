@@ -40,6 +40,17 @@
     align-content: center;
     gap: 1rem;
     min-height: 60svh;
+    /*
+     * Trava de contenção do cristal. `.crystal-scene` é width:100% +
+     * aspect-ratio 3/4 dentro do miolo quadrado da órbita — 1.33x mais alto
+     * que a própria órbita é larga. A 1440x800 a órbita mede ~544px, o
+     * cristal ~725px, e esta seção só ~480px: sem clip o cristal extrapola
+     * a seção e, como `.section` tem z-index:1, pintaria por cima da hero.
+     * Só é invisível hoje porque o excesso é canvas transparente. `clip`
+     * em vez de `hidden` porque nada aqui precisa ser rolável ou focável
+     * por scroll-into-view do conteúdo cortado.
+     */
+    overflow: clip;
   }
 
   .signal-watch__thread {
@@ -441,7 +452,6 @@
     place-items: center;
     width: 1rem;
     height: 1rem;
-    color: var(--ink);
   }
 
   .alert-showcase__source-mark img {
@@ -1118,5 +1128,75 @@
    */
   @media (prefers-reduced-motion: reduce) {
     .crystal-scene { display: none; }
+  }
+
+  /* --- OrbitImages (registro @react-bits) --------------------------------
+   * Movido de app/components/OrbitImages.css, que era importado como folha
+   * solta e, por não ter @layer, batia por cima das três camadas do
+   * projeto (reset, page, sections) mesmo sem !important. Trazido para
+   * dentro de `sections` para respeitar a mesma cascata de tudo aqui.
+   * Regras preservadas ao pé da letra — só a camada muda.
+   */
+
+  .orbit-container {
+    position: relative;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .orbit-scaling-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  .orbit-scaling-container--responsive {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform-origin: center center;
+  }
+
+  .orbit-rotation-wrapper {
+    width: 100%;
+    height: 100%;
+    transform-origin: center center;
+    position: relative;
+  }
+
+  .orbit-path-svg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .orbit-item {
+    position: absolute;
+    will-change: transform;
+    user-select: none;
+  }
+
+  .orbit-center-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+
+  .orbit-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Sem offset-path (Safari <16, Firefox <72) os itens colapsam empilhados
+     no canto superior esquerdo da caixa de design, sem top/left próprios.
+     Melhor escondê-los do que mostrar uma pilha quebrada. */
+  @supports not (offset-path: path("M 0 0")) {
+    .orbit-item {
+      display: none;
+    }
   }
 }

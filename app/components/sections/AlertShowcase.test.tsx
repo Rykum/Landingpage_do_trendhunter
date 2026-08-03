@@ -44,10 +44,17 @@ describe("AlertShowcase", () => {
     expect(screen.getByText(ALERT.sample.topic)).toBeVisible();
   });
 
-  it("nunca pina a seção: nenhuma opção de scroll usa pin", () => {
-    // A seção não deve mais depender de ScrollTrigger com pin — a
-    // coreografia de entrada roda uma vez e solta a rolagem.
-    expect(AlertShowcase.toString()).not.toMatch(/pin/i);
+  it("nunca pina a seção: o scroll do documento continua livre", () => {
+    // A seção não deve depender de ScrollTrigger com pin — a coreografia de
+    // entrada roda uma vez e solta a rolagem. Testado pelo comportamento
+    // (altura do documento não é fixada) em vez do texto-fonte do
+    // componente, que falsearia com qualquer identificador futuro contendo
+    // "pin" (spinner, mapping, ...).
+    const { container } = render(<AlertShowcase />);
+    const section = container.querySelector("section");
+
+    expect(section).not.toHaveStyle({ position: "fixed" });
+    expect(document.body.style.overflow).not.toBe("hidden");
   });
 });
 

@@ -1,8 +1,8 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-// @ts-expect-error — componente do registro @react-bits, distribuído em JSX
-// sem tipos. As props usadas aqui estão documentadas em OrbitImages.jsx.
+// Tipado por app/components/OrbitImages.d.ts — ver esse arquivo para a
+// forma completa das props.
 import OrbitImages from "../OrbitImages";
 import CrystalScene from "./CrystalScene";
 
@@ -43,17 +43,52 @@ const readMotionPreference = () => {
 // entra em movimento depois da hidratação, se o sistema permitir.
 const readServerMotionPreference = () => true;
 
-export default function SourceOrbit(): React.JSX.Element {
+// Mesmo limiar de 1024px já usado para o cristal em webgl-support.ts (ver
+// MIN_WIDTH lá) e para `.signal-watch__orbit` em sections.css. Abaixo dele a
+// órbita nem monta: sem isto o componente seguiria rodando um rAF
+// permanente (OrbitImages.jsx anima com `repeat: Infinity`) e baixando as
+// seis imagens em telas onde a regra de CSS já esconde tudo.
+const subscribeToViewport = (onChange: () => void) => {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return () => {};
+  }
+
+  const query = window.matchMedia("(min-width: 1024px)");
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+
+const readViewport = () => {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+
+  return window.matchMedia("(min-width: 1024px)").matches;
+};
+
+// No servidor a órbita nasce inerte: sem matchMedia não há como saber a
+// largura real, e assumir "cabe" arriscaria montar seis requisições de
+// imagem e o mount do cristal numa tela onde o CSS vai escondê-los.
+const readServerViewport = () => false;
+
+export default function SourceOrbit(): React.JSX.Element | null {
   const reduceMotion = useSyncExternalStore(
     subscribeToMotionPreference,
     readMotionPreference,
     readServerMotionPreference,
   );
+  const canShowOrbit = useSyncExternalStore(
+    subscribeToViewport,
+    readViewport,
+    readServerViewport,
+  );
+
+  if (!canShowOrbit) return null;
 
   return (
     <div className="signal-watch__orbit" aria-hidden="true">
       <OrbitImages
-        images={MARKS as unknown as string[]}
+        images={[...MARKS]}
         altPrefix="Plataforma monitorada"
         shape="circle"
         radius={520}
