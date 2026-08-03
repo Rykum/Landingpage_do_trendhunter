@@ -1083,8 +1083,8 @@
     inset-block: 50% auto;
     inset-inline-end: clamp(2rem, 8vw, 8rem);
     z-index: 0;
-    width: min(30vw, 22rem);
-    max-height: 68%;
+    width: min(34vw, 26rem);
+    max-height: 78%;
     aspect-ratio: 3 / 4;
     translate: 0 -50%;
     opacity: 0;

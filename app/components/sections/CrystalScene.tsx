@@ -31,26 +31,49 @@ export default function CrystalScene(): React.JSX.Element {
       });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_DPR));
       renderer.setClearAlpha(0);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.15;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
       mount.appendChild(renderer.domElement);
 
       const scene = new THREE.Scene();
       const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-      camera.position.set(0, 0, 4.2);
+      // Enquadramento com folga: o objeto tem meia-altura 1.35 e o tronco
+      // de visão, 1.93 neste z. Sem essa margem ele é cortado quando a
+      // caixa muda de proporção.
+      camera.position.set(0, 0, 5.6);
 
       // Ambiente procedural: um degradê da paleta da marca vira o env map
       // que o vidro refrata. Sem isso, transmission não tem o que mostrar.
       const envCanvas = document.createElement("canvas");
-      envCanvas.width = 64;
+      envCanvas.width = 512;
       envCanvas.height = 256;
       const ctx = envCanvas.getContext("2d");
       if (ctx) {
+        // Fundo: o gradiente vertical da marca.
         const grad = ctx.createLinearGradient(0, 0, 0, 256);
-        grad.addColorStop(0, "#ff2f9c");
-        grad.addColorStop(0.35, "#8959ff");
-        grad.addColorStop(0.7, "#4fc8ff");
+        grad.addColorStop(0, "#1a0b3d");
+        grad.addColorStop(0.45, "#8959ff");
+        grad.addColorStop(0.72, "#ff2f9c");
         grad.addColorStop(1, "#050210");
         ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 64, 256);
+        ctx.fillRect(0, 0, 512, 256);
+
+        // Focos de luz: são eles que viram os brilhos dentro do vidro.
+        // Sem alguma estrutura clara, a refração não tem o que mostrar.
+        const spots: Array<[number, number, number, string]> = [
+          [110, 70, 58, "#ffffff"],
+          [330, 48, 40, "#dff3ff"],
+          [430, 150, 52, "#4fc8ff"],
+          [210, 190, 46, "#ff2f9c"],
+        ];
+        for (const [x, y, r, color] of spots) {
+          const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
+          glow.addColorStop(0, color);
+          glow.addColorStop(1, "transparent");
+          ctx.fillStyle = glow;
+          ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        }
       }
       const envTexture = new THREE.CanvasTexture(envCanvas);
       envTexture.mapping = THREE.EquirectangularReflectionMapping;
@@ -60,39 +83,50 @@ export default function CrystalScene(): React.JSX.Element {
       const envRT = pmrem.fromEquirectangular(envTexture);
       scene.environment = envRT.texture;
 
-      const geometry = new THREE.OctahedronGeometry(1.15, 0);
-      geometry.scale(1, 1.55, 1);
+      // Detalhe 4 projeta os vértices na esfera: forma líquida, normais
+      // contínuas. O alongamento em Y devolve a silhueta de cristal.
+      const geometry = new THREE.IcosahedronGeometry(1.0, 4);
+      geometry.scale(0.82, 1.35, 0.82);
+      geometry.computeVertexNormals();
 
       const material = new THREE.MeshPhysicalMaterial({
         transmission: 1,
-        thickness: 1.6,
-        roughness: 0.08,
-        ior: 1.7,
+        // Espessura alta faz a luz percorrer mais vidro antes de sair.
+        thickness: 2.4,
+        // Quase liso: vidro polido, não fosco.
+        roughness: 0.04,
+        ior: 1.52,
         metalness: 0,
-        // Dispersão cromática: a mesma ideia do filtro do GlassSurface.
-        iridescence: 0.4,
-        iridescenceIOR: 1.4,
-        color: new THREE.Color("#c9b3ff"),
+        // Refração cromática real. É o que o filtro do GlassSurface faz em
+        // 2D, aqui resolvido pelo próprio material.
+        dispersion: 3.2,
+        clearcoat: 1,
+        clearcoatRoughness: 0.05,
+        color: new THREE.Color("#ffffff"),
+        // A cor entra pela atenuação, não pelo difuso: é assim que vidro
+        // colorido se comporta — quanto mais espesso, mais saturado.
         attenuationColor: new THREE.Color("#8959ff"),
-        attenuationDistance: 1.4,
-        envMapIntensity: 1.4,
+        attenuationDistance: 2.2,
+        envMapIntensity: 2.4,
         transparent: true,
       });
 
       const crystal = new THREE.Mesh(geometry, material);
       scene.add(crystal);
 
-      const key = new THREE.PointLight("#ff2f9c", 22, 12);
-      key.position.set(-2.4, 2.2, 2.6);
-      const rim = new THREE.PointLight("#4fc8ff", 14, 12);
-      rim.position.set(2.6, -1.4, 1.8);
+      const key = new THREE.PointLight("#ffffff", 9, 18);
+      key.position.set(-3.2, 3.0, 3.4);
+      const rim = new THREE.PointLight("#4fc8ff", 6, 18);
+      rim.position.set(3.0, -1.8, 2.2);
       scene.add(key, rim);
 
       const resize = () => {
         const { width, height } = mount.getBoundingClientRect();
         if (width < 2 || height < 2) return;
         renderer.setSize(width, height, false);
-        camera.aspect = width / height;
+        const aspect = width / height;
+        camera.aspect = aspect;
+        camera.position.z = aspect < 1 ? 5.6 / aspect : 5.6;
         camera.updateProjectionMatrix();
       };
 
