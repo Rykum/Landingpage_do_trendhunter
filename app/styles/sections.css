@@ -607,4 +607,118 @@
       transition: none;
     }
   }
+
+  /* --- 4 · A rota do sinal ----------------------------------------------- */
+
+  .signal-route {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 4rem);
+    background: linear-gradient(180deg, var(--night), var(--surface) 50%, var(--night));
+  }
+
+  .signal-route__field {
+    position: relative;
+  }
+
+  .signal-route__line {
+    position: absolute;
+    inset-block-start: 0.55rem;
+    inset-inline: 0;
+    height: 1px;
+    background: var(--hairline);
+  }
+
+  .signal-route__line-fill {
+    display: block;
+    height: 100%;
+    transform-origin: left center;
+    background: linear-gradient(
+      90deg,
+      var(--accent),
+      var(--signal-hot) 55%,
+      var(--signal-cool)
+    );
+    will-change: transform;
+  }
+
+  .signal-route__track {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(1.5rem, 4vw, 3rem);
+  }
+
+  .signal-route__step {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding-top: 2.25rem;
+  }
+
+  .signal-route__node {
+    position: absolute;
+    inset-block-start: 0.2rem;
+    inset-inline-start: 0;
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    background: var(--night);
+  }
+
+  .signal-route__numeral {
+    position: absolute;
+    inset-block-start: -2.5rem;
+    inset-inline-end: 0;
+    z-index: -1;
+    font-size: var(--step-mega);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    color: rgb(247 245 255 / 7%);
+    pointer-events: none;
+  }
+
+  .signal-route__step-title {
+    font-size: 1.15rem;
+    font-weight: 620;
+    letter-spacing: -0.015em;
+  }
+
+  @media (max-width: 860px) {
+    .signal-route__track {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.5rem;
+      padding-inline-start: 1.75rem;
+    }
+
+    /* A trilha vira vertical: a linha desce em vez de atravessar. */
+    .signal-route__line {
+      inset-block: 0.55rem 0;
+      inset-inline: 0 auto;
+      width: 1px;
+      height: auto;
+    }
+
+    .signal-route__line-fill {
+      width: 100%;
+      transform-origin: center top;
+    }
+
+    .signal-route__step {
+      padding-top: 0;
+      padding-inline-start: 0;
+    }
+
+    .signal-route__node {
+      inset-inline-start: -1.75rem;
+      inset-block-start: 0.4rem;
+    }
+
+    .signal-route__numeral {
+      inset-block-start: -1.5rem;
+      font-size: clamp(3rem, 18vw, 5rem);
+    }
+  }
 }
