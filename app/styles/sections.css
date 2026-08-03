@@ -214,4 +214,172 @@
       transform: none;
     }
   }
+
+  /* --- Peça do alerta ---------------------------------------------------- */
+
+  .alert-card {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+    max-width: 30rem;
+    margin: 0;
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    /* Raio menor que o vidro (28/36px): outro material, outra regra. */
+    border: 1px solid var(--hairline);
+    border-radius: 16px;
+    background: var(--surface-2);
+    box-shadow: 0 1.5rem 4rem rgb(3 0 16 / 55%);
+  }
+
+  /* A barra luminosa ecoa o card de preview do Telegram. */
+  .alert-card::before {
+    position: absolute;
+    inset-block: 1rem;
+    inset-inline-start: 0;
+    width: 2px;
+    border-radius: 2px;
+    background: linear-gradient(
+      180deg,
+      var(--signal-hot),
+      var(--accent) 60%,
+      transparent
+    );
+    content: "";
+  }
+
+  .alert-card__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .alert-card__headline {
+    font-size: 1.15rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+  }
+
+  .alert-card__time {
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-faint);
+  }
+
+  .alert-card__score {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .alert-card__gauge {
+    width: 4rem;
+    height: 4rem;
+    /* Começa o arco às 12h. */
+    transform: rotate(-90deg);
+  }
+
+  .alert-card__gauge-track,
+  .alert-card__gauge-fill {
+    fill: none;
+    stroke-width: 4;
+  }
+
+  .alert-card__gauge-track {
+    stroke: var(--hairline-strong);
+  }
+
+  .alert-card__gauge-fill {
+    stroke: var(--accent);
+    stroke-linecap: round;
+  }
+
+  .alert-card__score-value {
+    display: grid;
+    align-items: baseline;
+    grid-template-columns: auto auto;
+    gap: 0 0.15rem;
+    font-size: 2.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+
+  .alert-card__score-max {
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--ink-faint);
+  }
+
+  .alert-card__score-value .section__label {
+    grid-column: 1 / -1;
+    margin-top: 0.35rem;
+  }
+
+  .alert-card__facts,
+  .alert-card__metrics {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .alert-card__facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .alert-card__metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .alert-card__facts dd,
+  .alert-card__metrics dd {
+    margin: 0;
+    margin-top: 0.3rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .alert-card__topic {
+    display: grid;
+    gap: 0.4rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .alert-card__topic-value {
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+
+  .alert-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: rgb(179 156 255 / 88%);
+  }
+
+  .alert-card__caption {
+    font-size: 0.85rem;
+    color: var(--ink-faint);
+  }
+
+  .alert-card__caption a {
+    color: var(--ink-dim);
+    text-underline-offset: 3px;
+  }
+
+  .alert-card__caption a:hover {
+    color: var(--ink);
+  }
+
+  @media (max-width: 480px) {
+    .alert-card__metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
 }
