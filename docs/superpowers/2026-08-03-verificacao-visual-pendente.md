@@ -8,9 +8,30 @@ As oito seções abaixo da hero foram implementadas, revisadas e testadas
 automática consegue resolver** — depende de olhos humanos em um navegador
 real. Em ordem de prioridade.
 
-## 0. Capítulos de fundo e cristal 3D — os dois mais novos
+## 0. Fundo de raios, capítulos e cristal — os três mais novos
 
-Duas features entraram depois desta lista e **ninguém nunca as viu rodando**.
+Estas features entraram depois desta lista e **ninguém nunca as viu rodando**.
+
+**Fundo de raios (`LightfallBackdrop`).** Camada de shader acima do gradiente
+de capítulos e abaixo de todo o conteúdo. Ausente sobre a hero; entra com um
+fade de 1,1s quando a hero sai por completo da viewport e mantém o mesmo peso
+até o rodapé. Três decisões que só se resolvem olhando:
+
+- **O peso.** `opacity: 0.4` em `.lightfall-backdrop[data-visible="true"]`.
+  É o único número a mexer se os raios competirem com o texto.
+- **A emenda com o capítulo `cta`.** A camada usa `mix-blend-mode: screen`,
+  que soma luz. O `cta` é o capítulo mais claro e mais rosa da página
+  (`--chap-b: #0d0630`, glow em `rgb(255 47 156 / 16%)`) — é ali, e só ali,
+  que o `screen` pode estourar. Se estourar, a saída é uma regra que baixe a
+  opacidade sob `[data-chapter="cta"]`, não mexer no blend.
+- **O scroll em celular de entrada.** Foi decisão registrada do dono do
+  projeto rodar o shader em toda largura e toda máquina, sem porta de
+  núcleos — ver `docs/superpowers/specs/2026-08-03-lightfall-fundo-design.md`.
+  As mitigações já aplicadas são o teto de DPR em 1.5, o `paused` sobre a
+  hero e o `paused` com a aba em segundo plano. **Se engasgar, é aqui que a
+  decisão precisa ser revista, e a porta a acrescentar é a de núcleos.**
+  Também conferir na aba de rede que o chunk `Lightfall-*.js` (52kB) só baixa
+  **depois** do primeiro paint, e **nunca** sob movimento reduzido.
 
 **Transições de capítulo.** Role devagar do topo ao rodapé. A cor do fundo
 deve *caminhar* entre as seções ao longo de ~1,1s, nunca saltar. Confira

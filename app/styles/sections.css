@@ -1087,6 +1087,61 @@
     .chapter-backdrop { transition: none; }
   }
 
+  /* --- Fundo de raios ----------------------------------------------------- */
+
+  /*
+   * Camada única de raios de luz para a página abaixo da hero. Vem depois do
+   * .chapter-backdrop no DOM e empata com ele em z-index 0, então a ordem do
+   * documento decide: os raios pintam acima do gradiente de capítulos. Todo
+   * o conteúdo fica acima dos dois — `.section` e `.site-footer` são
+   * position: relative com z-index 1.
+   */
+  .lightfall-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    /*
+     * `screen` apaga o preto do shader: só a luz soma. Sem isso a camada
+     * cobriria as cores de capítulo em vez de acrescentar a elas, e o
+     * sistema de capítulos deixaria de se ver.
+     */
+    mix-blend-mode: screen;
+    /*
+     * Nasce apagada, no HTML servido: os raios não existem sobre a hero, e
+     * assim não há lampejo entre o primeiro paint e a hidratação. Mesma
+     * duração das transições de capítulo — a entrada tem a cadência do
+     * resto do fundo.
+     */
+    opacity: 0;
+    transition: opacity var(--dur-chapter) ease;
+    pointer-events: none;
+  }
+
+  .lightfall-backdrop[data-visible="true"] {
+    opacity: 0.4;
+  }
+
+  /*
+   * Contêiner do componente do registro @react-bits, movido de
+   * app/components/Lightfall.css — que era importado como folha solta e,
+   * por isso, ficava fora desta camada e ganhava de tudo dentro dela.
+   */
+  .lightfall-container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    /*
+     * O shader nem monta sob movimento reduzido (ver canRenderLightfall em
+     * app/components/motion/webgl-support.ts), então a casca fica vazia.
+     * Zerar a transição evita animar uma opacidade sem nada para revelar.
+     */
+    .lightfall-backdrop { transition: none; }
+  }
+
   /* --- Cristal ------------------------------------------------------------ */
 
   /*

@@ -30,3 +30,20 @@ export function canRenderCrystal(): boolean {
 
   return hasWebgl();
 }
+
+/**
+ * Portas para o fundo de raios. Deliberadamente mais frouxas que as do
+ * cristal: não há porta de largura nem de núcleos — decisão do dono do
+ * projeto, registrada em
+ * docs/superpowers/specs/2026-08-03-lightfall-fundo-design.md. Sobram as
+ * duas que não são preferência e sim correção: sob movimento reduzido não
+ * há animação de fundo, e sem contexto WebGL não há o que montar.
+ */
+export function canRenderLightfall(): boolean {
+  if (typeof window === "undefined") return false;
+  if (typeof document === "undefined") return false;
+  if (typeof window.matchMedia !== "function") return false;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+
+  return hasWebgl();
+}
