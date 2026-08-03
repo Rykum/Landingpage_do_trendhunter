@@ -8,6 +8,33 @@ As oito seções abaixo da hero foram implementadas, revisadas e testadas
 automática consegue resolver** — depende de olhos humanos em um navegador
 real. Em ordem de prioridade.
 
+## 0. Capítulos de fundo e cristal 3D — os dois mais novos
+
+Duas features entraram depois desta lista e **ninguém nunca as viu rodando**.
+
+**Transições de capítulo.** Role devagar do topo ao rodapé. A cor do fundo
+deve *caminhar* entre as seções ao longo de ~1,1s, nunca saltar. Confira
+especificamente:
+
+- o dossiê chega sem brilho nenhum e volta a ter na seção seguinte;
+- nenhuma seção fica presa na cor da anterior — se ficar, é a geometria do
+  observador e o número a mexer é o `rootMargin` em `ChapterBackdrop.tsx`;
+- a emenda entre o CTA final (`#0d0630`) e o rodapé (`#050210`) é o maior
+  salto de cor da página e o único ponto que **não** interpola. Decida
+  olhando se incomoda.
+
+**Cristal.** Só existe em ≥1024px, com 4+ núcleos e sem movimento reduzido.
+Confira que ele gira com o scroll, que o texto da seção continua legível ao
+lado dele, e que ele não encosta na borda inferior da hero em janela baixa
+(1024×640, por exemplo). Na aba de rede, o chunk de 524kb do Three.js só
+pode baixar **depois** do primeiro paint — e nunca em mobile ou com
+movimento reduzido.
+
+**O ponto a medir se o scroll engasgar:** o material do cristal usa
+`transmission: 1`, que renderiza a cena duas vezes por frame. Isso coincide
+com a transição de capítulo `vigilia → ruido`, que repinta a viewport
+inteira. É o único lugar da página onde dois trabalhos caros se sobrepõem.
+
 ## 1. Entrada e saída do pin — `AlertShowcase` (`#alerta`)
 
 É o único pin da página (`start: "top top"`, `end: "+=200%"`, `pin: true`,
