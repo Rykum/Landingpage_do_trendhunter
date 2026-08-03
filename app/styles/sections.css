@@ -523,8 +523,25 @@
     padding-inline-start: 1.5rem;
     border-inline-start: 1px solid var(--hairline);
     transition: opacity var(--dur-mid) var(--ease-signal),
-      transform var(--dur-mid) var(--ease-signal),
-      border-color var(--dur-mid) var(--ease-signal);
+      transform var(--dur-mid) var(--ease-signal);
+  }
+
+  /*
+   * A linha de destaque não é o border-inline-start em si — animar
+   * border-color é proibido pela regra de "só transform e opacity". Em vez
+   * disso o hairline fica sempre visível e um pseudo-elemento decorativo se
+   * sobrepõe a ele, com a própria opacidade animada.
+   */
+  .pillar-orbit__item::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: -1px;
+    width: 1px;
+    background: var(--accent);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-mid) var(--ease-signal);
   }
 
   .pillar-orbit__item:nth-child(2) {
@@ -544,8 +561,11 @@
   }
 
   .pillar-orbit__item[data-active="true"] {
-    border-inline-start-color: var(--accent);
     transform: translateX(0.25rem);
+  }
+
+  .pillar-orbit__item[data-active="true"]::before {
+    opacity: 1;
   }
 
   .pillar-orbit__index {
@@ -581,6 +601,10 @@
       transition: none;
       opacity: 1;
       transform: none;
+    }
+
+    .pillar-orbit__item::before {
+      transition: none;
     }
   }
 }
