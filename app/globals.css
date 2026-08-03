@@ -68,7 +68,6 @@
     --ink-dim: rgb(247 245 255 / 68%);
     --surface: #0b0620;
     --accent: #8959ff;
-    --glass-radius: 28px;
 
     --night: #050210;
     --surface-2: #100827;
@@ -162,50 +161,91 @@
 
   /* --- Superfície de vidro -------------------------------------------- */
 
+  /*
+   * Folha do componente @react-bits/GlassSurface-JS-CSS, movida para dentro
+   * desta camada — importada pelo componente ela cairia fora das camadas e
+   * ganharia de tudo aqui dentro.
+   *
+   * Duas adaptações, e só duas: os `light-dark()` do original foram
+   * resolvidos no ramo escuro, e o `@media (prefers-color-scheme: dark)`
+   * dele foi dissolvido. A página é escura sempre, independente do sistema
+   * operacional do visitante; manter a dependência faria o vidro nascer
+   * claro sobre fundo escuro para quem usa o sistema em modo claro.
+   */
   .glass-surface {
     position: relative;
+    display: flex;
     overflow: hidden;
-    border: 1px solid rgb(255 255 255 / 22%);
-    border-radius: var(--glass-radius);
-    background: rgb(255 255 255 / 7%);
-    isolation: isolate;
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 30%),
-      inset 0 -1px 0 rgb(255 255 255 / 8%),
-      0 1rem 3rem rgb(3 0 16 / 34%);
-    /* Fallback universal. Chromium sobrescreve com o filtro SVG inline. */
-    backdrop-filter: blur(16px) saturate(150%);
-    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.26s ease-out;
   }
 
-  .glass-surface::before {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    border-radius: inherit;
-    background: linear-gradient(
-      160deg,
-      rgb(232 244 255 / 26%),
-      transparent 46%
-    );
-    content: "";
-    pointer-events: none;
-  }
-
-  .glass-surface > * {
-    position: relative;
-    z-index: 1;
-  }
-
-  /*
-   * O SVG do filtro é irmão da superfície. Absoluto para não virar item de
-   * grid/flex no contêiner pai.
-   */
   .glass-surface__filter {
     position: absolute;
-    width: 0;
-    height: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
     pointer-events: none;
+    inset: 0;
+  }
+
+  .glass-surface__content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+    border-radius: inherit;
+  }
+
+  /* O caminho do filtro SVG: Chromium com backdrop-filter de url(). */
+  .glass-surface--svg {
+    background: hsl(0 0% 0% / var(--glass-frost, 0));
+    backdrop-filter: var(--filter-id, url(#glass-filter))
+      saturate(var(--glass-saturation, 1));
+    box-shadow:
+      0 0 2px 1px color-mix(in oklch, white, transparent 65%) inset,
+      0 0 10px 4px color-mix(in oklch, white, transparent 85%) inset,
+      0 4px 16px rgb(17 17 26 / 5%),
+      0 8px 24px rgb(17 17 26 / 5%),
+      0 16px 56px rgb(17 17 26 / 5%),
+      0 4px 16px rgb(17 17 26 / 5%) inset,
+      0 8px 24px rgb(17 17 26 / 5%) inset,
+      0 16px 56px rgb(17 17 26 / 5%) inset;
+  }
+
+  /* Safari, Firefox e qualquer navegador sem o filtro: desfoque simples. */
+  .glass-surface--fallback {
+    border: 1px solid rgb(255 255 255 / 20%);
+    background: rgb(255 255 255 / 10%);
+    backdrop-filter: blur(12px) saturate(1.8) brightness(1.2);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 20%),
+      inset 0 -1px 0 0 rgb(255 255 255 / 10%);
+    -webkit-backdrop-filter: blur(12px) saturate(1.8) brightness(1.2);
+  }
+
+  @supports not (backdrop-filter: blur(10px)) {
+    .glass-surface--fallback {
+      background: rgb(0 0 0 / 40%);
+      box-shadow:
+        inset 0 1px 0 0 rgb(255 255 255 / 50%),
+        inset 0 -1px 0 0 rgb(255 255 255 / 30%);
+    }
+
+    .glass-surface--fallback::before {
+      position: absolute;
+      z-index: -1;
+      border-radius: inherit;
+      background: rgb(255 255 255 / 5%);
+      content: "";
+      inset: 0;
+    }
   }
 
   /* --- Botões ---------------------------------------------------------- */
@@ -257,15 +297,21 @@
     pointer-events: none;
   }
 
+  /*
+   * A cápsula é a raiz do GlassSurface; o conteúdo dela vive um nível abaixo,
+   * em .glass-surface__content, que é onde o componente do registro põe os
+   * filhos. Daí a divisão: caixa externa aqui, layout interno lá.
+   */
+  /* A largura vive na prop `width` do componente — ver LiquidGlassNavbar. */
   .liquid-glass-navbar__capsule {
-    display: flex;
-    align-items: center;
+    min-height: 3.5rem;
+    pointer-events: auto;
+  }
+
+  .liquid-glass-navbar__capsule > .glass-surface__content {
     justify-content: space-between;
     gap: 1rem;
-    width: min(92vw, 72rem);
-    min-height: 3.5rem;
     padding: 0.5rem 0.6rem 0.5rem 1.25rem;
-    pointer-events: auto;
   }
 
   .liquid-glass-navbar__capsule a {
@@ -375,16 +421,20 @@
     }
   }
 
+  /* A largura vive na prop `width` do componente — ver CircularRevealHero. */
   .hero-panel {
     z-index: 3;
+    /* A ondulação precisa receber o ponteiro por baixo do painel. */
+    pointer-events: none;
+  }
+
+  /* Mesma divisão da cápsula do navbar: layout interno no conteúdo. */
+  .hero-panel > .glass-surface__content {
     display: grid;
     gap: 1rem;
-    width: min(90vw, 44rem);
     padding: clamp(1.75rem, 4vw, 3rem);
     text-align: center;
     justify-items: center;
-    /* A ondulação precisa receber o ponteiro por baixo do painel. */
-    pointer-events: none;
   }
 
   .hero-panel__actions {
@@ -399,7 +449,7 @@
   /* --- Responsivo -------------------------------------------------------- */
 
   @media (max-width: 700px) {
-    .liquid-glass-navbar__capsule {
+    .liquid-glass-navbar__capsule > .glass-surface__content {
       gap: 0.75rem;
       padding-left: 1rem;
     }

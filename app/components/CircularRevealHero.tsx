@@ -194,10 +194,19 @@ export default function CircularRevealHero() {
 
       <GlassSurface
         className="hero-panel"
-        radius={36}
-        bezel={22}
-        blur={3}
-        chromatic
+        // Mesma razão da cápsula do navbar: o componente escreve width/height
+        // inline, então a medida do painel mora aqui e não no CSS.
+        width="min(90vw, 44rem)"
+        height="auto"
+        borderRadius={36}
+        backgroundOpacity={0.06}
+        saturation={1.3}
+        displace={0.8}
+        // Os offsets por canal são a aberração cromática do registro. O painel
+        // é a maior superfície de vidro da página; é onde ela se vê.
+        redOffset={0}
+        greenOffset={12}
+        blueOffset={24}
       >
         <p className="hero-panel__eyebrow">{HERO.eyebrow}</p>
         <h1 className="hero-panel__title">{HERO.title}</h1>

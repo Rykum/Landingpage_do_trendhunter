@@ -8,6 +8,36 @@ As oito seções abaixo da hero foram implementadas, revisadas e testadas
 automática consegue resolver** — depende de olhos humanos em um navegador
 real. Em ordem de prioridade.
 
+## 0.0. Vidro trocado pelo do registro — a mudança mais arriscada da lista
+
+O `GlassSurface` feito à mão foi **substituído** pelo
+`@react-bits/GlassSurface-JS-CSS`, e com ele saíram `liquid-glass.ts` e seus
+testes. Isso muda a aparência do **navbar** e do **painel da hero** — as duas
+peças mais visíveis da página, e as únicas que os planos anteriores marcavam
+como intocáveis. Conferir, em ordem:
+
+- **O painel da hero não pode ter encolhido nem estourado.** A largura saiu
+  do CSS e virou a prop `width="min(90vw, 44rem)"`, porque o componente do
+  registro escreve `width`/`height` inline e anularia qualquer regra de CSS
+  naquela caixa. Mesmo caso no navbar, com `min(92vw, 72rem)`.
+- **O layout interno desceu um nível.** O conteúdo agora vive em
+  `.glass-surface__content`; `.hero-panel` e `.liquid-glass-navbar__capsule`
+  ficaram só com a caixa externa. Conferir o `space-between` do navbar (marca
+  à esquerda, CTA à direita) e a centralização do painel da hero.
+- **O visual do vidro mudou de receita.** O filtro do registro usa gradiente
+  vermelho/azul em `difference` com deslocamento por canal, não o mapa que o
+  `liquid-glass.ts` gerava. É outra refração, de propósito. Decidir a olho se
+  a aberração cromática do painel da hero (`greenOffset` 12, `blueOffset` 24)
+  está no ponto ou exagerada.
+- **Safari e Firefox caem no fallback.** O componente do registro os recusa
+  por `navigator.userAgent`, não por detecção de recurso — o componente
+  anterior usava `CSS.supports` e era melhor nisso. **Abrir a página nos dois
+  e confirmar que o desfoque simples do `.glass-surface--fallback` é
+  aceitável**, porque é o que a maioria dos usuários de Mac e iPhone vai ver.
+- **O contraste do texto sobre o vidro novo.** O `box-shadow` e o
+  `background` mudaram; o texto branco do navbar e do painel precisa continuar
+  legível sobre a hero clara.
+
 ## 0. Fundo de raios, capítulos e cristal — os três mais novos
 
 Estas features entraram depois desta lista e **ninguém nunca as viu rodando**.
