@@ -85,9 +85,14 @@ export default function CrystalScene(): React.JSX.Element {
 
       // Detalhe 4 projeta os vértices na esfera: forma líquida, normais
       // contínuas. O alongamento em Y devolve a silhueta de cristal.
+      //
+      // Nada de computeVertexNormals aqui. A geometria é não-indexada, e
+      // nesse caso o método atribui a normal da face a cada vértice —
+      // sombreamento plano, exatamente o que queremos evitar. O construtor
+      // já entrega as normais suaves corretas, e scale() as transforma pela
+      // inversa transposta, então elas sobrevivem ao alongamento em Y.
       const geometry = new THREE.IcosahedronGeometry(1.0, 4);
       geometry.scale(0.82, 1.35, 0.82);
-      geometry.computeVertexNormals();
 
       const material = new THREE.MeshPhysicalMaterial({
         transmission: 1,
@@ -107,7 +112,10 @@ export default function CrystalScene(): React.JSX.Element {
         // colorido se comporta — quanto mais espesso, mais saturado.
         attenuationColor: new THREE.Color("#8959ff"),
         attenuationDistance: 2.2,
-        envMapIntensity: 2.4,
+        // Acima do 1.4 original, mas sem fixar o especular do clearcoat nos
+        // focos quase brancos do ambiente — clearcoat e transmissão leem
+        // este mesmo uniforme.
+        envMapIntensity: 1.8,
         transparent: true,
       });
 
@@ -126,7 +134,10 @@ export default function CrystalScene(): React.JSX.Element {
         renderer.setSize(width, height, false);
         const aspect = width / height;
         camera.aspect = aspect;
-        camera.position.z = aspect < 1 ? 5.6 / aspect : 5.6;
+        // Recuar em caixa retrato mantém a meia-largura visível constante:
+        // o 1/aspect da distância cancela o aspect da própria fórmula. O
+        // teto evita ultrapassar camera.far (100) e sumir com o objeto.
+        camera.position.z = aspect < 1 ? Math.min(5.6 / aspect, 40) : 5.6;
         camera.updateProjectionMatrix();
       };
 
