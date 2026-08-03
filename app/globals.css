@@ -1,6 +1,24 @@
 @layer reset, page, sections;
 @import "./styles/sections.css";
 
+@property --chap-a {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #070311;
+}
+
+@property --chap-b {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #050210;
+}
+
+@property --chap-glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgb(137 89 255 / 12%);
+}
+
 @layer reset {
   *,
   *::before,
@@ -72,6 +90,7 @@
     --ease-signal: cubic-bezier(0.22, 0.61, 0.36, 1);
     --dur-fast: 160ms;
     --dur-mid: 420ms;
+    --dur-chapter: 1100ms;
 
     --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, system-ui,
       sans-serif;

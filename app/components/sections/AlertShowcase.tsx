@@ -96,6 +96,7 @@ export default function AlertShowcase(): React.JSX.Element {
       className="section alert-showcase"
       data-testid="section-alerta"
       data-motion="static"
+      data-chapter="alerta"
       aria-labelledby="alerta-titulo"
     >
       <div className="alert-showcase__inner">

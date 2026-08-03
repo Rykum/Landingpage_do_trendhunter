@@ -77,6 +77,7 @@ export default function NoiseField(): React.JSX.Element {
       className="section noise-field"
       data-testid="landing-section-problema"
       data-motion="static"
+      data-chapter="ruido"
       aria-labelledby="problema-titulo"
     >
       <header className="noise-field__header">

@@ -10,6 +10,7 @@ export default function SignalWatch(): React.JSX.Element {
     <section
       className="section signal-watch"
       data-testid="section-vigilia"
+      data-chapter="vigilia"
       aria-label="A vigília"
     >
       <div className="signal-watch__thread" aria-hidden="true">

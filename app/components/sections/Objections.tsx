@@ -44,6 +44,7 @@ export default function Objections(): React.JSX.Element {
       id="duvidas"
       className="section objections"
       data-testid="section-duvidas"
+      data-chapter="duvidas"
       aria-labelledby="duvidas-titulo"
     >
       <header className="section__header">

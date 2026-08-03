@@ -10,6 +10,7 @@ export default function FinalCall(): React.JSX.Element {
       id="contato"
       className="section final-call"
       data-testid="landing-section-contato"
+      data-chapter="cta"
       aria-labelledby="contato-titulo"
     >
       <svg

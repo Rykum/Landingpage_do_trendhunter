@@ -61,6 +61,7 @@ export default function SignalRoute(): React.JSX.Element {
       id="como"
       className="section signal-route"
       data-testid="landing-section-como"
+      data-chapter="rota"
       aria-labelledby="como-titulo"
     >
       <header className="section__header">

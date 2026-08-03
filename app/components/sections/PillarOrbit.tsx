@@ -58,6 +58,7 @@ export default function PillarOrbit(): React.JSX.Element {
       className="section pillar-orbit"
       data-testid="landing-section-recursos"
       data-cycling="false"
+      data-chapter="recursos"
       aria-labelledby="recursos-titulo"
     >
       <header className="section__header">

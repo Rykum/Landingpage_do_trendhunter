@@ -3,9 +3,10 @@
 
   .section {
     position: relative;
+    z-index: 1;
     padding-block: var(--rhythm);
     padding-inline: var(--rail);
-    background: var(--night);
+    background: transparent;
     isolation: isolate;
   }
 
@@ -39,8 +40,6 @@
     align-content: center;
     gap: 1rem;
     min-height: 60svh;
-    /* Continua o preto da hero e desce até o tom da página. */
-    background: linear-gradient(180deg, #070311 0%, var(--night) 70%);
   }
 
   .signal-watch__thread {
@@ -368,13 +367,6 @@
     min-height: 100svh;
     display: grid;
     align-content: center;
-    background:
-      radial-gradient(
-        60% 50% at 78% 45%,
-        rgb(137 89 255 / 14%),
-        transparent 70%
-      ),
-      var(--night);
   }
 
   .alert-showcase__inner {
@@ -602,7 +594,6 @@
   .signal-route {
     display: grid;
     gap: clamp(2.5rem, 6vw, 4rem);
-    background: linear-gradient(180deg, var(--night), var(--surface) 50%, var(--night));
   }
 
   .signal-route__field {
@@ -716,8 +707,6 @@
   .dossier {
     display: grid;
     gap: clamp(2rem, 5vw, 3rem);
-    /* Chapado de propósito: nenhum gradiente, nenhum brilho. */
-    background: var(--night);
     border-block: 1px solid var(--hairline);
   }
 
@@ -997,5 +986,76 @@
     .site-footer a {
       transition: none;
     }
+  }
+
+  /* --- Capítulos de fundo ------------------------------------------------ */
+
+  .chapter-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(58% 42% at 50% 18%, var(--chap-glow), transparent 72%),
+      linear-gradient(180deg, var(--chap-a), var(--chap-b));
+    transition:
+      --chap-a var(--dur-chapter) ease,
+      --chap-b var(--dur-chapter) ease,
+      --chap-glow var(--dur-chapter) ease;
+    pointer-events: none;
+  }
+
+  /* Os capítulos. Cada um é um estado do mesmo fundo, não um fundo novo. */
+  .chapter-backdrop[data-chapter="vigilia"] {
+    --chap-a: #070311;
+    --chap-b: #050210;
+    --chap-glow: rgb(137 89 255 / 12%);
+  }
+
+  .chapter-backdrop[data-chapter="ruido"] {
+    --chap-a: #050210;
+    --chap-b: #08041a;
+    --chap-glow: rgb(255 47 156 / 9%);
+  }
+
+  .chapter-backdrop[data-chapter="alerta"] {
+    --chap-a: #0a0526;
+    --chap-b: #050210;
+    --chap-glow: rgb(137 89 255 / 20%);
+  }
+
+  .chapter-backdrop[data-chapter="recursos"] {
+    --chap-a: #050210;
+    --chap-b: #0a0524;
+    --chap-glow: rgb(137 89 255 / 14%);
+  }
+
+  .chapter-backdrop[data-chapter="rota"] {
+    --chap-a: #08041c;
+    --chap-b: #050210;
+    --chap-glow: rgb(79 200 255 / 10%);
+  }
+
+  /* O dossiê zera o brilho: a contenção é o que faz a prova parecer sóbria. */
+  .chapter-backdrop[data-chapter="dossie"] {
+    --chap-a: #050210;
+    --chap-b: #050210;
+    --chap-glow: rgb(137 89 255 / 0%);
+  }
+
+  .chapter-backdrop[data-chapter="duvidas"] {
+    --chap-a: #050210;
+    --chap-b: #07031a;
+    --chap-glow: rgb(137 89 255 / 7%);
+  }
+
+  /* O fecho: a luz volta, e desta vez vem de baixo. */
+  .chapter-backdrop[data-chapter="cta"] {
+    --chap-a: #050210;
+    --chap-b: #0d0630;
+    --chap-glow: rgb(255 47 156 / 16%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chapter-backdrop { transition: none; }
   }
 }

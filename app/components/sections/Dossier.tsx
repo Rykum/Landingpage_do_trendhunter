@@ -12,6 +12,7 @@ export default function Dossier(): React.JSX.Element {
       id="prova"
       className="section dossier"
       data-testid="section-prova"
+      data-chapter="dossie"
       aria-labelledby="prova-titulo"
     >
       <header className="section__header">
