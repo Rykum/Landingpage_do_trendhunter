@@ -658,7 +658,7 @@
     height: 0.75rem;
     border: 1px solid var(--accent);
     border-radius: 50%;
-    background: var(--night);
+    background: var(--surface-2);
   }
 
   .signal-route__numeral {
@@ -929,6 +929,8 @@
   /* --- Rodapé ------------------------------------------------------------ */
 
   .site-footer {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-wrap: wrap;
     gap: 1.5rem clamp(1.5rem, 5vw, 4rem);
@@ -1082,6 +1084,7 @@
     inset-inline-end: clamp(2rem, 8vw, 8rem);
     z-index: 0;
     width: min(30vw, 22rem);
+    max-height: 68%;
     aspect-ratio: 3 / 4;
     translate: 0 -50%;
     opacity: 0;

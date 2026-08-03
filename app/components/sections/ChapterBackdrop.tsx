@@ -23,6 +23,16 @@ export default function ChapterBackdrop(): React.JSX.Element {
     const sections = document.querySelectorAll<HTMLElement>("[data-chapter]");
     if (sections.length === 0) return;
 
+    // Sentinela de linha média, não um limiar de área. `intersectionRatio`
+    // é normalizado pela altura do próprio alvo, então qualquer limiar
+    // (threshold) maior que zero impõe um teto de altura de seção: acima
+    // dele a seção nunca alcança a razão exigida e o capítulo trava no
+    // anterior. Com rootMargin encolhendo a raiz para uma faixa de 2% no
+    // meio da viewport e threshold: 0, o gatilho é "o centro da viewport
+    // entrou/saiu da seção" — verdadeiro uma vez por seção, qualquer que
+    // seja sua altura. Também elimina a ambiguidade de várias entradas no
+    // mesmo lote de callback: só uma seção pode estar dentro de uma faixa
+    // de 2% por vez.
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -32,7 +42,7 @@ export default function ChapterBackdrop(): React.JSX.Element {
           }
         }
       },
-      { threshold: 0.4, rootMargin: "-20% 0px -20% 0px" },
+      { threshold: 0, rootMargin: "-49% 0px -49% 0px" },
     );
 
     sections.forEach((section) => {

@@ -91,6 +91,7 @@
     --dur-fast: 160ms;
     --dur-mid: 420ms;
     --dur-chapter: 1100ms;
+    --dur-slow: 900ms;
 
     --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, system-ui,
       sans-serif;
