@@ -843,4 +843,145 @@
       max-width: none;
     }
   }
+
+  /* --- 7 · Chega de descobrir depois -------------------------------------- */
+
+  .final-call {
+    position: relative;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.85rem;
+    min-height: 90svh;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .final-call__iris {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    z-index: -1;
+    width: min(120vh, 90vw);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    animation: final-call-breathe 8s var(--ease-signal) infinite alternate;
+    pointer-events: none;
+  }
+
+  .final-call__iris-ring {
+    fill: none;
+    stroke: var(--hairline);
+    stroke-width: 1;
+  }
+
+  @keyframes final-call-breathe {
+    from {
+      opacity: 0.7;
+      transform: translate(-50%, -50%) scale(0.94);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.04);
+    }
+  }
+
+  .final-call__title {
+    max-width: 14ch;
+    font-size: var(--step-mega);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  .final-call__body {
+    max-width: 42ch;
+    font-size: var(--step-lead);
+    color: var(--ink-dim);
+  }
+
+  .final-call__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    justify-content: center;
+    margin-top: 0.75rem;
+  }
+
+  .final-call__secondary {
+    color: var(--ink-dim);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color var(--dur-fast) ease;
+  }
+
+  .final-call__secondary:hover {
+    color: var(--ink);
+  }
+
+  .final-call__reassurance {
+    font-size: 0.85rem;
+    color: var(--ink-faint);
+  }
+
+  /* --- Rodapé ------------------------------------------------------------ */
+
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem clamp(1.5rem, 5vw, 4rem);
+    align-items: end;
+    justify-content: space-between;
+    padding: 3rem var(--rail);
+    border-top: 1px solid var(--hairline);
+    background: var(--night);
+  }
+
+  .site-footer__name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+  }
+
+  .site-footer__tagline {
+    margin-top: 0.35rem;
+    font-size: 0.85rem;
+    color: var(--ink-faint);
+  }
+
+  .site-footer__nav,
+  .site-footer__contact {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem clamp(1rem, 3vw, 2rem);
+    font-size: 0.85rem;
+  }
+
+  .site-footer a {
+    /* Área de toque confortável sem inflar a caixa visual. */
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink-dim);
+    text-decoration: none;
+    transition: color var(--dur-fast) ease;
+  }
+
+  .site-footer a:hover {
+    color: var(--ink);
+  }
+
+  .site-footer :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .final-call__iris {
+      animation: none;
+    }
+  }
 }

@@ -19,6 +19,7 @@ const NARRATIVE_ORDER = [
   "section-prova",
   "section-duvidas",
   "landing-section-contato",
+  "site-footer",
 ];
 
 describe("LandingSections", () => {
