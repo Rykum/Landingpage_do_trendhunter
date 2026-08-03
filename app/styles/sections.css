@@ -1091,7 +1091,8 @@
 
   /*
    * A órbita é quem se posiciona na seção; o cristal só ocupa o miolo dela.
-   * Quadrada de propósito: o caminho circular do OrbitImages assume isso.
+   * Quadrada de propósito: .source-orbit (dentro) monta um cubo de
+   * perspectiva 3D em cima dessa mesma proporção.
    */
   .signal-watch__orbit {
     position: absolute;
@@ -1122,81 +1123,115 @@
   }
 
   /*
-   * Sob movimento reduzido a órbita permanece — parada, via a prop `paused`
-   * do OrbitImages — porque as marcas são conteúdo visual legítimo. O que
-   * sai é só o cristal, que é atmosfera e cujo Three.js nem chega a baixar.
+   * Sob movimento reduzido a órbita permanece — parada, via `animation:
+   * none` mais abaixo — porque as marcas são conteúdo visual legítimo. O
+   * que sai é só o cristal, que é atmosfera e cujo Three.js nem chega a
+   * baixar.
    */
   @media (prefers-reduced-motion: reduce) {
     .crystal-scene { display: none; }
   }
 
-  /* --- OrbitImages (registro @react-bits) --------------------------------
-   * Movido de app/components/OrbitImages.css, que era importado como folha
-   * solta e, por não ter @layer, batia por cima das três camadas do
-   * projeto (reset, page, sections) mesmo sem !important. Trazido para
-   * dentro de `sections` para respeitar a mesma cascata de tudo aqui.
-   * Regras preservadas ao pé da letra — só a camada muda.
+  /* --- Órbita 3D (source-orbit) --------------------------------------------
+   * CSS 3D puro — `perspective` + `transform-style: preserve-3d` — sem
+   * dependência externa e sem loop de animação em JS: o navegador ordena a
+   * profundidade e escala a perspectiva sozinho. Ver
+   * app/components/sections/SourceOrbit.tsx para a estrutura e o raciocínio
+   * da contra-rotação.
    */
 
-  .orbit-container {
+  .source-orbit {
     position: relative;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .orbit-scaling-container {
     width: 100%;
-    height: 100%;
-    position: relative;
+    aspect-ratio: 1 / 1;
+    perspective: 900px;
   }
 
-  .orbit-scaling-container--responsive {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform-origin: center center;
-  }
-
-  .orbit-rotation-wrapper {
-    width: 100%;
-    height: 100%;
-    transform-origin: center center;
-    position: relative;
-  }
-
-  .orbit-path-svg {
+  /*
+   * A diagonal real: inclina o espaço 3D inteiro (cristal + anel) em X e
+   * depois em Z. rotateX empina o anel o bastante para a profundidade ficar
+   * óbvia; rotateZ gira essa inclinação no plano da tela, para não ler como
+   * uma elipse simplesmente deitada.
+   */
+  .source-orbit__tilt {
     position: absolute;
     inset: 0;
-    pointer-events: none;
+    transform-style: preserve-3d;
+    transform: rotateX(62deg) rotateZ(-18deg);
   }
 
-  .orbit-item {
+  /*
+   * O cristal mora no centro do mesmo espaço 3D inclinado, em z = 0 — é
+   * isso que deixa as marcas passarem por trás E na frente dele. A
+   * contra-rotação usa os mesmos ângulos do `.source-orbit__tilt`, ordem e
+   * sinais invertidos: desfaz exatamente a inclinação do pai, então o
+   * cristal renderiza de frente, como se não estivesse dentro de nada
+   * inclinado.
+   */
+  .source-orbit__core {
     position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 56%;
+    aspect-ratio: 3 / 4;
+    transform: rotateZ(18deg) rotateX(-62deg);
+    transform-style: preserve-3d;
+  }
+
+  .source-orbit__ring {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    animation: source-orbit-spin 54s linear infinite;
+  }
+
+  .source-orbit__mark {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: clamp(2.75rem, 3.6vw, 3.5rem);
+    height: clamp(2.75rem, 3.6vw, 3.5rem);
+    --r: clamp(9.5rem, 13vw, 12.5rem);
+    transform: rotateY(var(--a)) translateZ(var(--r)) rotateY(calc(-1 * var(--a)));
+    animation: source-orbit-face 54s linear infinite;
     will-change: transform;
-    user-select: none;
   }
 
-  .orbit-center-content {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 10;
-  }
-
-  .orbit-image {
+  .source-orbit__mark img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
+    user-select: none;
   }
 
-  /* Sem offset-path (Safari <16, Firefox <72) os itens colapsam empilhados
-     no canto superior esquerdo da caixa de design, sem top/left próprios.
-     Melhor escondê-los do que mostrar uma pilha quebrada. */
-  @supports not (offset-path: path("M 0 0")) {
-    .orbit-item {
-      display: none;
-    }
+  /*
+   * `data-reduce-motion` é escrito pelo componente, não por media query
+   * direto aqui — a decisão já passa por `useSyncExternalStore` no cliente
+   * (mesmo gate revisado antes), e isso evita uma segunda fonte de verdade
+   * para a mesma preferência. Sem animação, a distribuição das seis marcas
+   * ao redor do anel continua de pé porque o ângulo mora no `transform` de
+   * base acima, não dentro do keyframe.
+   */
+  .source-orbit__ring[data-reduce-motion],
+  .source-orbit__mark[data-reduce-motion] {
+    animation: none;
+  }
+
+  @keyframes source-orbit-spin {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(360deg); }
+  }
+
+  /*
+   * Contragiro: começa no exato `transform` de base de `.source-orbit__mark`
+   * (mesmo ângulo, mesmo raio) e só subtrai uma volta cheia. Como
+   * `.source-orbit__ring` gira 0→360° no mesmo `duration`, em qualquer
+   * instante a rotação própria da marca cancela a do anel — ela translada
+   * ao redor do cristal mas nunca gira sobre si mesma.
+   */
+  @keyframes source-orbit-face {
+    from { transform: rotateY(var(--a)) translateZ(var(--r)) rotateY(calc(-1 * var(--a))); }
+    to   { transform: rotateY(var(--a)) translateZ(var(--r)) rotateY(calc(-1 * var(--a) - 360deg)); }
   }
 }

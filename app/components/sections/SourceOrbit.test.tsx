@@ -69,8 +69,19 @@ describe("SourceOrbit", () => {
     stubMedia({ isWide: true, reduceMotion: true });
     const { container } = render(<SourceOrbit />);
 
-    const centerContent = container.querySelector(".orbit-center-content");
-    expect(centerContent).not.toBeNull();
-    expect(centerContent?.querySelector(".crystal-scene")).not.toBeNull();
+    const core = container.querySelector(".source-orbit__core");
+    expect(core).not.toBeNull();
+    expect(core?.querySelector(".crystal-scene")).not.toBeNull();
+  });
+
+  it("cada marca carrega alt vazio, já que o container inteiro é aria-hidden", () => {
+    stubMedia({ isWide: true, reduceMotion: true });
+    const { container } = render(<SourceOrbit />);
+
+    const images = container.querySelectorAll(".source-orbit__mark img");
+    expect(images).toHaveLength(MARKS.length);
+    images.forEach((img) => {
+      expect(img).toHaveAttribute("alt", "");
+    });
   });
 });
