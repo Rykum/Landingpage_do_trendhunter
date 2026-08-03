@@ -49,12 +49,9 @@ export default function SignalRoute(): React.JSX.Element {
       });
     }, root);
 
-    root.dataset.motion = "animated";
-
     return () => {
       context.revert();
       ScrollTrigger.refresh();
-      root.dataset.motion = "static";
     };
   }, [bundle]);
 
@@ -64,7 +61,6 @@ export default function SignalRoute(): React.JSX.Element {
       id="como"
       className="section signal-route"
       data-testid="landing-section-como"
-      data-motion="static"
       aria-labelledby="como-titulo"
     >
       <header className="section__header">
