@@ -1,6 +1,7 @@
 # Marcas das plataformas monitoradas
 
-Estes arquivos alimentam a órbita da seção de transição (`SignalWatch`).
+Estes arquivos alimentam a órbita da seção de transição (`SignalWatch`) e os
+chips de fontes da seção "A entrega" (`AlertShowcase`).
 
 ## O que é fiel e o que não é
 
@@ -13,6 +14,10 @@ efeito seja aplicado sobre o glifo.
 genéricos (uma caixa e uma sacola) usados como marcador de posição, porque
 reproduzir essas marcas de memória produziria uma versão errada — pior que
 um placeholder honesto.
+
+`canais.svg` também não é uma marca: é um glifo próprio (um ponto com duas
+ondas de transmissão) para a categoria "Sites e canais" no chip de fontes de
+`AlertShowcase`, que não corresponde a nenhuma plataforma específica.
 
 ## Como trocar
 

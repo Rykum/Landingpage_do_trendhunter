@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { stubReducedMotion } from "../../../test/reduced-motion";
 import { ALERT } from "../site-content";
-import AlertShowcase from "./AlertShowcase";
+import AlertShowcase, { sourceMarkSrc } from "./AlertShowcase";
 
 beforeEach(() => stubReducedMotion());
 afterEach(() => vi.unstubAllGlobals());
@@ -17,7 +17,7 @@ describe("AlertShowcase", () => {
     expect(stages[2]).toHaveTextContent(ALERT.stages[2].title);
   });
 
-  it("lista as fontes monitoradas", () => {
+  it("lista as fontes monitoradas, cada uma com sua marca", () => {
     const { container } = render(<AlertShowcase />);
 
     // Escopado à lista de fontes: "YouTube" também aparece no card de
@@ -27,7 +27,13 @@ describe("AlertShowcase", () => {
     expect(sourcesList).not.toBeNull();
 
     ALERT.sources.forEach((source) => {
-      expect(within(sourcesList as HTMLElement).getByText(source)).toBeVisible();
+      const item = within(sourcesList as HTMLElement).getByText(source);
+      expect(item).toBeVisible();
+
+      const mark = item.closest("li")?.querySelector("img");
+      expect(mark).not.toBeNull();
+      expect(mark).toHaveAttribute("alt", "");
+      expect(mark?.parentElement).toHaveAttribute("aria-hidden", "true");
     });
   });
 
@@ -38,12 +44,20 @@ describe("AlertShowcase", () => {
     expect(screen.getByText(ALERT.sample.topic)).toBeVisible();
   });
 
-  it("não pina nada quando não há animação disponível", () => {
-    const { container } = render(<AlertShowcase />);
+  it("nunca pina a seção: nenhuma opção de scroll usa pin", () => {
+    // A seção não deve mais depender de ScrollTrigger com pin — a
+    // coreografia de entrada roda uma vez e solta a rolagem.
+    expect(AlertShowcase.toString()).not.toMatch(/pin/i);
+  });
+});
 
-    expect(container.querySelector(".alert-showcase")).toHaveAttribute(
-      "data-motion",
-      "static",
-    );
+describe("sourceMarkSrc", () => {
+  it("devolve o caminho da marca para um nome conhecido", () => {
+    expect(sourceMarkSrc("TikTok")).toBe("/marcas/tiktok.svg");
+    expect(sourceMarkSrc("Sites e canais")).toBe("/marcas/canais.svg");
+  });
+
+  it("devolve null para um nome desconhecido, nunca a marca errada", () => {
+    expect(sourceMarkSrc("Plataforma inexistente")).toBeNull();
   });
 });

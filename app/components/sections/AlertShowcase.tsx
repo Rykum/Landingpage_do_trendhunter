@@ -5,13 +5,31 @@ import { useGsap } from "../motion/useGsap";
 import { ALERT } from "../site-content";
 import AlertCard from "./AlertCard";
 
-/** Abaixo desta largura não há pin: a tela não tem altura sobrando. */
-const PIN_BREAKPOINT = "(min-width: 1024px)";
+/**
+ * Marca de cada fonte monitorada, em `public/marcas/` (ver o README de lá).
+ * `Catálogos e lojas` reaproveita o glifo genérico de caixa; `Sites e canais`
+ * usa um glifo próprio de transmissão, já que nenhum dos dois é uma marca.
+ */
+const SOURCE_MARKS: Record<string, string> = {
+  TikTok: "/marcas/tiktok.svg",
+  Instagram: "/marcas/instagram.svg",
+  YouTube: "/marcas/youtube.svg",
+  "Catálogos e lojas": "/marcas/mercadolivre.svg",
+  "Sites e canais": "/marcas/canais.svg",
+};
+
+/**
+ * Devolve o caminho do glifo da fonte, ou `null` para um nome desconhecido —
+ * nunca a marca errada.
+ */
+export function sourceMarkSrc(name: string): string | null {
+  return SOURCE_MARKS[name] ?? null;
+}
 
 /**
  * Demonstração principal. Três estágios — critério, varredura, alerta —
- * atravessados por um pin único. É o único pin da página: mais de um vira
- * sequestro de rolagem.
+ * entram em uma única coreografia disparada uma vez, sem pin: a página não
+ * tem nenhum pin.
  */
 export default function AlertShowcase(): React.JSX.Element {
   const rootRef = useRef<HTMLElement>(null);
@@ -23,69 +41,66 @@ export default function AlertShowcase(): React.JSX.Element {
 
     const { gsap, ScrollTrigger } = bundle;
 
-    // Antes do contexto: é este atributo que recua os estágios 2 e 3 no CSS.
-    // Se o GSAP ler antes, grava opacidade 1 como início e nada acende.
-    root.dataset.motion = "animated";
-
     const context = gsap.context(() => {
-      const media = gsap.matchMedia();
-
-      media.add(PIN_BREAKPOINT, () => {
-        const timeline = gsap.timeline({
-          scrollTrigger: {
-            trigger: root,
-            start: "top top",
-            end: "+=200%",
-            pin: true,
-            scrub: 0.5,
-            anticipatePin: 1,
-          },
-        });
-
-        // Estágio a estágio: o ativo acende (opacidade plena), os outros
-        // recuam (opacidade 0.3). Só opacidade — nada define um `x` inicial
-        // não-zero em CSS para `.alert-showcase__stage`, então um tween de
-        // `x` aqui seria um no-op (início e fim ambos 0); foi removido para
-        // não sugerir um deslocamento horizontal que nunca acontece.
-        ALERT.stages.forEach((_, index) => {
-          timeline.to(
-            `.alert-showcase__stage[data-index="${index}"]`,
-            { opacity: 1, duration: 1 },
-            index,
-          );
-          if (index > 0) {
-            timeline.to(
-              `.alert-showcase__stage[data-index="${index - 1}"]`,
-              { opacity: 0.3, duration: 1 },
-              index,
-            );
-          }
-        });
-
-        // O alerta se monta linha por linha no último estágio.
-        timeline.from(
-          ".alert-card__row",
-          { opacity: 0, y: 18, duration: 0.6, stagger: 0.15 },
-          ALERT.stages.length - 1,
-        );
+      const timeline = gsap.timeline({
+        defaults: { ease: "power3.out" },
+        scrollTrigger: { trigger: root, start: "top 68%", once: true },
       });
 
-      // Sem pin: os estágios só revelam ao entrar na viewport.
-      media.add("(max-width: 1023px)", () => {
-        gsap.from(".alert-showcase__stage", {
+      timeline
+        // 1. O cabeçalho entra por máscara, de baixo para cima.
+        .from(".alert-showcase__narrative .section__eyebrow", {
+          yPercent: 120,
           opacity: 0,
-          y: 24,
           duration: 0.5,
-          stagger: 0.12,
-          scrollTrigger: { trigger: root, start: "top 75%" },
-        });
-      });
+        })
+        .from(
+          ".alert-showcase__narrative .section__title",
+          { yPercent: 60, opacity: 0, duration: 0.7 },
+          "-=0.32",
+        )
+        // 2. Os três estágios sobem escalonados, cada um puxando o seguinte.
+        .from(
+          ".alert-showcase__stage",
+          { y: 34, opacity: 0, duration: 0.6, stagger: 0.13 },
+          "-=0.35",
+        )
+        // 3. As fontes brotam com um leve overshoot — é o momento em que
+        //    a varredura "liga".
+        .from(
+          ".alert-showcase__source",
+          {
+            scale: 0.6,
+            opacity: 0,
+            duration: 0.5,
+            stagger: 0.07,
+            ease: "back.out(2.2)",
+          },
+          "-=0.3",
+        )
+        // 4. O cartão chega inteiro, em perspectiva, e assenta.
+        .from(
+          ".alert-card",
+          {
+            opacity: 0,
+            y: 48,
+            rotateX: -14,
+            transformPerspective: 900,
+            duration: 0.8,
+          },
+          "-=0.45",
+        )
+        // 5. E só então as linhas dele se escrevem, uma a uma.
+        .from(
+          ".alert-card__row",
+          { opacity: 0, y: 16, duration: 0.45, stagger: 0.11 },
+          "-=0.4",
+        );
     }, root);
 
     return () => {
       context.revert();
       ScrollTrigger.refresh();
-      root.dataset.motion = "static";
     };
   }, [bundle]);
 
@@ -95,7 +110,6 @@ export default function AlertShowcase(): React.JSX.Element {
       id="alerta"
       className="section alert-showcase"
       data-testid="section-alerta"
-      data-motion="static"
       data-chapter="alerta"
       aria-labelledby="alerta-titulo"
     >
@@ -124,9 +138,23 @@ export default function AlertShowcase(): React.JSX.Element {
           </ol>
 
           <ul className="alert-showcase__sources">
-            {ALERT.sources.map((source) => (
-              <li key={source}>{source}</li>
-            ))}
+            {ALERT.sources.map((source) => {
+              const markSrc = sourceMarkSrc(source);
+
+              return (
+                <li key={source} className="alert-showcase__source">
+                  {markSrc && (
+                    <span
+                      className="alert-showcase__source-mark"
+                      aria-hidden="true"
+                    >
+                      <img src={markSrc} alt="" />
+                    </span>
+                  )}
+                  {source}
+                </li>
+              );
+            })}
           </ul>
         </div>
 
