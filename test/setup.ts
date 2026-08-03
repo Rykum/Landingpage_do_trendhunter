@@ -18,4 +18,17 @@ if (typeof window !== "undefined" && !window.matchMedia) {
   });
 }
 
+// Mesmo caso do matchMedia: o jsdom não implementa ResizeObserver, e o
+// OrbitImages do registro @react-bits o usa sem guarda quando é responsivo.
+// O stub nunca dispara — em jsdom não há layout para observar —, então os
+// componentes caem no caminho de "ainda não medi", que é o que os testes
+// verificam.
+if (typeof globalThis.ResizeObserver === "undefined") {
+  globalThis.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  } as unknown as typeof ResizeObserver;
+}
+
 afterEach(() => cleanup());

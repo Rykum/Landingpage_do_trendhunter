@@ -1,5 +1,5 @@
 import { TRANSITION } from "../site-content";
-import CrystalScene from "./CrystalScene";
+import SourceOrbit from "./SourceOrbit";
 
 /**
  * Passagem entre a hero e o corpo da página. O fundo desce do preto da hero
@@ -19,7 +19,7 @@ export default function SignalWatch(): React.JSX.Element {
       </div>
       <p className="signal-watch__line">{TRANSITION.line}</p>
       <p className="signal-watch__support">{TRANSITION.support}</p>
-      <CrystalScene />
+      <SourceOrbit />
     </section>
   );
 }

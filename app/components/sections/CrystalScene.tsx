@@ -83,18 +83,16 @@ export default function CrystalScene(): React.JSX.Element {
       const envRT = pmrem.fromEquirectangular(envTexture);
       scene.environment = envRT.texture;
 
-      // Detalhe 4 projeta os vértices na esfera: forma líquida, normais
-      // contínuas. O alongamento em Y devolve a silhueta de cristal.
-      //
-      // Nada de computeVertexNormals aqui. A geometria é não-indexada, e
-      // nesse caso o método atribui a normal da face a cada vértice —
-      // sombreamento plano, exatamente o que queremos evitar. O construtor
-      // já entrega as normais suaves corretas, e scale() as transforma pela
-      // inversa transposta, então elas sobrevivem ao alongamento em Y.
-      const geometry = new THREE.IcosahedronGeometry(1.0, 4);
-      geometry.scale(0.82, 1.35, 0.82);
+      // Detalhe 0: as 20 faces triangulares do icosaedro, sem subdivisão.
+      // Qualquer detalhe acima de 0 projeta os vértices na esfera e a forma
+      // vira oval. O alongamento em Y dá a silhueta de gema lapidada.
+      const geometry = new THREE.IcosahedronGeometry(1.0, 0);
+      geometry.scale(0.78, 1.42, 0.78);
 
       const material = new THREE.MeshPhysicalMaterial({
+        // Cada face recebe uma normal só. É isto que faz cada faceta pegar
+        // luz de um jeito diferente — sem isto a lapidação não aparece.
+        flatShading: true,
         transmission: 1,
         // Espessura alta faz a luz percorrer mais vidro antes de sair.
         thickness: 2.4,
