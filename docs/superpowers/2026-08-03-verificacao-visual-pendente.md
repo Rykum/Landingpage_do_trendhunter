@@ -1,0 +1,102 @@
+# Verificação visual pendente — narrativa abaixo da hero
+
+Data: 2026-08-03
+Branch: `Pedro_Munhoz`
+
+As oito seções abaixo da hero foram implementadas, revisadas e testadas
+(140 testes, lint e build verdes). O que segue é o que **nenhuma ferramenta
+automática consegue resolver** — depende de olhos humanos em um navegador
+real. Em ordem de prioridade.
+
+## 1. Entrada e saída do pin — `AlertShowcase` (`#alerta`)
+
+É o único pin da página (`start: "top top"`, `end: "+=200%"`, `pin: true`,
+`anticipatePin: 1`), ativo apenas em ≥1024px. Conferir:
+
+- nenhum salto de layout ao prender e ao soltar;
+- os três estágios trocam de opacidade (0.3 → 1) de forma legível conforme o
+  scroll avança;
+- o cartão de alerta se monta linha por linha só no último estágio;
+- rolar de volta para cima desfaz a sequência limpa.
+
+Um `x` morto foi removido do tween — os estágios acendem, mas não se
+deslocam. Se a transição ficar monótona, é uma decisão de motion design
+pendente, não um defeito.
+
+## 2. Convergência do ruído — `NoiseField` (`#problema`)
+
+Os quatro estilhaços partem dispersos, com rotação leve e opacidade 0.28, e
+convergem para uma coluna alinhada conforme o scroll. Conferir que a
+convergência é suave, termina exatamente alinhada e não passa do ponto.
+Em ≤859px a dispersão lateral é neutralizada de propósito — lá só deve haver
+revelação escalonada por opacidade.
+
+## 3. Numerais de fundo em 390px — `SignalRoute` (`#como`)
+
+`.signal-route__numeral` fica a 7% de opacidade, atrás do título do passo,
+e cresce com `18vw` em telas estreitas. Está estruturalmente atrás e não
+intercepta cliques. Falta decidir a olho se lê como "número fantasma atrás
+do título" (pretendido) ou "número emendado no texto" (defeito visual).
+
+## 4. Botão primário sobre a íris que respira — `FinalCall` (`#contato`)
+
+A íris pulsa 8s em loop (opacidade 0.7↔1, escala 0.94↔1.04) atrás do
+conteúdo. Conferir que o botão do WhatsApp mantém contraste suficiente
+**durante todo o ciclo**, não apenas no instante estático.
+
+## 5. As três larguras completas
+
+1440px, 768px e 390px, do topo ao rodapé:
+
+- nenhuma barra de rolagem horizontal em ponto algum;
+- ritmo alternando respiro e impacto, sem duas seções seguidas com a mesma
+  densidade;
+- âncoras do navbar (`#problema`, `#recursos`, `#como`) pousando com o
+  título abaixo da barra fixa;
+- fundo escurecendo progressivamente da hero ao rodapé, sem emenda visível.
+
+## 6. Movimento reduzido
+
+Ativar "reduzir movimento" no sistema e recarregar: toda seção mostra o
+estado final, nada invisível ou deslocado, e a aba de rede **não** baixa o
+`gsap`. O gate tem teste unitário reforçado (provado falhando com o guard
+removido), mas o comportamento real de rede só o navegador mostra.
+
+## 7. Navegação só por teclado
+
+Tab do topo ao rodapé: anel de foco visível em todo elemento interativo,
+ordem de foco seguindo a ordem visual, nada alcançável fora da viewport.
+
+## 8. Peso da carga inicial
+
+Aba de rede sem cache: `gsap` só aparece depois do primeiro paint e nunca
+sob movimento reduzido; `trendhunter.jpeg` só baixa ao clicar no link do
+print, no dossiê — nunca na carga inicial.
+
+---
+
+## Já resolvido, não precisa conferir
+
+A medição de contraste que estava nesta lista foi feita por cálculo e
+corrigida:
+
+| Item | Antes | Depois |
+| --- | --- | --- |
+| Pilares inativos sob movimento reduzido | 3.79:1 | 8.69:1 |
+| `--ink-faint` sobre `--night` | 3.77:1 (42%) | 5.88:1 (55%) |
+| `--ink-faint` sobre `--surface-2` | 3.82:1 | 5.82:1 |
+| Corpo de texto em `.noise-field__pain` e `.signal-watch__support` | `--ink-faint` | `--ink-dim` |
+
+## Pendências de conteúdo
+
+Campos `null` com `TODO` em `site-content.ts`, que hoje não renderizam
+marcação nenhuma:
+
+- `PROOF.clientCount` — número auditável de clientes ativos;
+- `PROOF.testimonial` — depoimento com autorização;
+- `OBJECTIONS.pricing` — objeção de preço, sem preço definido;
+- `CONTACT.telegram` — link público do canal.
+
+`ALERT.sample` não tem horário: no print, o `13:04` pertence à mensagem
+acima, e o horário da própria mensagem do alerta está cortado fora do
+quadro. Nada que não seja verificável entra na página.
