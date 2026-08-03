@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import AlertCard from "./AlertCard";
 
@@ -18,6 +18,9 @@ describe("AlertCard", () => {
     render(<AlertCard />);
 
     const meter = screen.getByRole("meter", { name: /score/i });
+    // O nome acessível precisa resolver a partir do rótulo visível via
+    // aria-labelledby, não de um aria-label solto e desconectado do texto.
+    expect(meter).toHaveAccessibleName("Score");
     expect(meter).toHaveAttribute("aria-valuenow", "48");
     expect(meter).toHaveAttribute("aria-valuemax", "100");
   });
@@ -45,5 +48,28 @@ describe("AlertCard", () => {
     expect(
       container.querySelectorAll(".alert-card__row").length,
     ).toBeGreaterThanOrEqual(5);
+  });
+
+  it("mantém cada valor ao lado do rótulo correto, não em qualquer lugar do card", () => {
+    render(<AlertCard />);
+
+    // Pares transcritos literalmente do print real (public/trendhunter.jpeg),
+    // não relidos de ALERT.sample: se a fonte de dados for corrompida (ex.:
+    // duas entradas de metrics trocadas de lugar), este teste precisa
+    // continuar exigindo os números reais para falhar de verdade.
+    const pairs: Array<[string, string]> = [
+      ["Plataforma", "YouTube"],
+      ["Publicado", "19 horas atrás"],
+      ["Visualizações", "222.6K"],
+      ["Curtidas", "11.7K"],
+      ["Comentários", "148"],
+    ];
+
+    for (const [label, value] of pairs) {
+      const dt = screen.getByText(label);
+      const row = dt.closest("div");
+      expect(row).not.toBeNull();
+      expect(within(row as HTMLElement).getByText(value)).toBeVisible();
+    }
   });
 });
