@@ -1,8 +1,9 @@
 import GlassSurface from "./GlassSurface";
 import AlertShowcase from "./sections/AlertShowcase";
 import NoiseField from "./sections/NoiseField";
+import PillarOrbit from "./sections/PillarOrbit";
 import SignalWatch from "./sections/SignalWatch";
-import { CONTACT, FINAL_CTA, HOW, PILLARS } from "./site-content";
+import { CONTACT, FINAL_CTA, HOW } from "./site-content";
 
 export default function LandingSections(): React.JSX.Element {
   return (
@@ -13,26 +14,9 @@ export default function LandingSections(): React.JSX.Element {
 
       <AlertShowcase />
 
-      {/* Seções legadas. Cada task seguinte substitui uma delas. */}
-      <section
-        id="recursos"
-        className="landing-section"
-        data-testid="landing-section-recursos"
-      >
-        <header className="landing-section__header">
-          <p className="section__eyebrow">{PILLARS.eyebrow}</p>
-          <h2 className="section__title">{PILLARS.title}</h2>
-        </header>
-        <div className="pillar-grid">
-          {PILLARS.items.map((pillar) => (
-            <GlassSurface key={pillar.title} as="article" className="pillar-card">
-              <h3>{pillar.title}</h3>
-              <p>{pillar.body}</p>
-            </GlassSurface>
-          ))}
-        </div>
-      </section>
+      <PillarOrbit />
 
+      {/* Seções legadas. Cada task seguinte substitui uma delas. */}
       <section
         id="como"
         className="landing-section"
