@@ -1,3 +1,10 @@
+// O arquivo do registro vem sem esta diretiva, mas usa useState, useEffect,
+// useRef e useId. Sem ela o componente é tratado como Server Component e a
+// página quebra com "useState is not a function" — o GlassSurface.tsx
+// anterior carregava a mesma diretiva. Nem os testes nem o build pegam isso:
+// o RTL renderiza no cliente e o build é análise estática.
+'use client';
+
 import { useCallback, useEffect, useState, useRef, useId } from 'react';
 // A folha do registro foi movida para o @layer page de app/globals.css. Um
 // `import` de CSS solto cai fora das camadas e ganharia de tudo dentro
