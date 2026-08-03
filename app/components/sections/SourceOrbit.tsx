@@ -1,6 +1,9 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+// Tipado por app/components/OrbitImages.d.ts — ver esse arquivo para a
+// forma completa das props.
+import OrbitImages from "../OrbitImages";
 import CrystalScene from "./CrystalScene";
 
 /**
@@ -42,8 +45,9 @@ const readServerMotionPreference = () => true;
 
 // Mesmo limiar de 1024px já usado para o cristal em webgl-support.ts (ver
 // MIN_WIDTH lá) e para `.signal-watch__orbit` em sections.css. Abaixo dele a
-// órbita nem monta: sem isto o componente seguiria animando via CSS e
-// baixando as seis imagens em telas onde a regra de CSS já esconde tudo.
+// órbita nem monta: sem isto o componente seguiria rodando um rAF
+// permanente (OrbitImages.jsx anima com `repeat: Infinity`) e baixando as
+// seis imagens em telas onde a regra de CSS já esconde tudo.
 const subscribeToViewport = (onChange: () => void) => {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
     return () => {};
@@ -67,13 +71,6 @@ const readViewport = () => {
 // imagem e o mount do cristal numa tela onde o CSS vai escondê-los.
 const readServerViewport = () => false;
 
-/**
- * Ângulo de cada marca ao redor do anel, em graus — distribuídas em
- * intervalos iguais de 360/6 = 60°. Consumido via `--a` inline; ver
- * `.source-orbit__mark` em sections.css para a matemática da órbita.
- */
-const MARK_ANGLES = [0, 60, 120, 180, 240, 300] as const;
-
 export default function SourceOrbit(): React.JSX.Element | null {
   const reduceMotion = useSyncExternalStore(
     subscribeToMotionPreference,
@@ -90,37 +87,29 @@ export default function SourceOrbit(): React.JSX.Element | null {
 
   return (
     <div className="signal-watch__orbit" aria-hidden="true">
-      <div className="source-orbit">
-        <div className="source-orbit__tilt">
-          <div className="source-orbit__core">
+      <OrbitImages
+        images={[...MARKS]}
+        altPrefix="Plataforma monitorada"
+        shape="circle"
+        radius={520}
+        itemSize={108}
+        rotation={-6}
+        duration={54}
+        responsive
+        paused={reduceMotion}
+        centerContent={
+          <div className="crystal-halo">
             {/*
-              Duas auréolas em cadências diferentes e primas entre si (7s e
-              11s): a soma nunca repete o mesmo pico, então lê como cintilo
-              em vez de pulso. Ficam atrás do canvas, no mesmo plano do
-              cristal, para o anel continuar passando por cima e por baixo.
+              Duas auréolas com períodos primos entre si (7s e 11s): a soma
+              só se repete a cada 77s, então o olho lê cintilação em vez de
+              pulso. Ficam atrás do cristal, dentro do miolo da órbita.
             */}
-            <span className="source-orbit__glow" />
-            <span className="source-orbit__glow source-orbit__glow--inner" />
+            <span className="crystal-halo__glow" />
+            <span className="crystal-halo__glow crystal-halo__glow--inner" />
             <CrystalScene />
           </div>
-          <div
-            className="source-orbit__ring"
-            data-reduce-motion={reduceMotion || undefined}
-          >
-            {MARKS.map((src, index) => (
-              <div
-                key={src}
-                className="source-orbit__mark"
-                data-reduce-motion={reduceMotion || undefined}
-                style={{ "--a": `${MARK_ANGLES[index]}deg` } as React.CSSProperties}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element -- SVG local estático posicionado via transform 3D; next/image não ajuda em vetor decorativo. */}
-                <img src={src} alt="" draggable={false} />
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
+        }
+      />
     </div>
   );
 }

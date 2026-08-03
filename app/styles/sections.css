@@ -1091,8 +1091,7 @@
 
   /*
    * A órbita é quem se posiciona na seção; o cristal só ocupa o miolo dela.
-   * Quadrada de propósito: .source-orbit (dentro) monta um cubo de
-   * perspectiva 3D em cima dessa mesma proporção.
+   * Quadrada de propósito: o caminho circular do OrbitImages assume isso.
    */
   .signal-watch__orbit {
     position: absolute;
@@ -1104,7 +1103,65 @@
     pointer-events: none;
   }
 
+  /*
+   * Cintilo atrás do cristal. Duas auréolas com períodos primos entre si
+   * (7s e 11s) — a soma só se repete a cada 77s, então o olho lê cintilação
+   * e não pulso. Anima só opacity e transform.
+   */
+  .crystal-halo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 100%;
+  }
+
+  .crystal-halo__glow {
+    position: absolute;
+    inset: 50%;
+    z-index: 0;
+    /* Quadrado antes do raio: uma auréola redonda, não uma elipse. */
+    width: 118%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      rgb(137 89 255 / 38%),
+      rgb(255 47 156 / 14%) 54%,
+      transparent 76%
+    );
+    animation: crystal-halo-shimmer 7s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+
+  .crystal-halo__glow--inner {
+    width: 74%;
+    background: radial-gradient(
+      closest-side,
+      rgb(79 200 255 / 26%),
+      rgb(137 89 255 / 10%) 58%,
+      transparent 74%
+    );
+    animation-duration: 11s;
+    animation-direction: alternate-reverse;
+  }
+
+  @keyframes crystal-halo-shimmer {
+    from {
+      opacity: 0.45;
+      transform: scale(0.88);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1.12);
+    }
+  }
+
   .crystal-scene {
+    /* Acima das auréolas, que ficam em z-index 0 no mesmo contêiner. */
+    position: relative;
+    z-index: 1;
     width: 100%;
     aspect-ratio: 3 / 4;
     opacity: 0;
@@ -1123,171 +1180,92 @@
   }
 
   /*
-   * Sob movimento reduzido a órbita permanece — parada, via `animation:
-   * none` mais abaixo — porque as marcas são conteúdo visual legítimo. O
-   * que sai é só o cristal, que é atmosfera e cujo Three.js nem chega a
-   * baixar.
+   * Sob movimento reduzido a órbita permanece — parada, via a prop `paused`
+   * do OrbitImages — porque as marcas são conteúdo visual legítimo. O que
+   * sai é só o cristal, que é atmosfera e cujo Three.js nem chega a baixar.
+   */
+  /*
+   * O cristal sai sob movimento reduzido, mas a auréola fica — parada, num
+   * meio-termo entre os dois extremos do keyframe. É ela que dá volume ao
+   * miolo da órbita quando não há nada se movendo.
    */
   @media (prefers-reduced-motion: reduce) {
     .crystal-scene { display: none; }
-  }
 
-  /* --- Órbita 3D (source-orbit) --------------------------------------------
-   * CSS 3D puro — `perspective` + `transform-style: preserve-3d` — sem
-   * dependência externa e sem loop de animação em JS: o navegador ordena a
-   * profundidade e escala a perspectiva sozinho. Ver
-   * app/components/sections/SourceOrbit.tsx para a estrutura e o raciocínio
-   * da contra-rotação.
-   */
-
-  .source-orbit {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    perspective: 900px;
-  }
-
-  /*
-   * A diagonal real: inclina o espaço 3D inteiro (cristal + anel) em X e
-   * depois em Z. rotateX empina o anel o bastante para a profundidade ficar
-   * óbvia; rotateZ gira essa inclinação no plano da tela, para não ler como
-   * uma elipse simplesmente deitada.
-   */
-  .source-orbit__tilt {
-    position: absolute;
-    inset: 0;
-    transform-style: preserve-3d;
-    transform: rotateX(62deg) rotateZ(-18deg);
-  }
-
-  /*
-   * O cristal mora no centro do mesmo espaço 3D inclinado, em z = 0 — é
-   * isso que deixa as marcas passarem por trás E na frente dele. A
-   * contra-rotação usa os mesmos ângulos do `.source-orbit__tilt`, ordem e
-   * sinais invertidos: desfaz exatamente a inclinação do pai, então o
-   * cristal renderiza de frente, como se não estivesse dentro de nada
-   * inclinado.
-   */
-  .source-orbit__core {
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    width: 56%;
-    aspect-ratio: 3 / 4;
-    transform: rotateZ(18deg) rotateX(-62deg);
-    transform-style: preserve-3d;
-  }
-
-  /*
-   * Cintilo atrás do cristal. Duas auréolas com períodos primos entre si
-   * (7s e 11s) — a soma só se repete a cada 77s, então o olho lê cintilação
-   * e não pulso. Anima só opacity e transform, como todo o resto.
-   */
-  .source-orbit__glow {
-    position: absolute;
-    inset: -22%;
-    z-index: -1;
-    border-radius: 50%;
-    background: radial-gradient(
-      closest-side,
-      rgb(137 89 255 / 38%),
-      rgb(255 47 156 / 14%) 54%,
-      transparent 76%
-    );
-    animation: source-orbit-shimmer 7s ease-in-out infinite alternate;
-    pointer-events: none;
-  }
-
-  .source-orbit__glow--inner {
-    inset: -4%;
-    background: radial-gradient(
-      closest-side,
-      rgb(79 200 255 / 26%),
-      rgb(137 89 255 / 10%) 58%,
-      transparent 74%
-    );
-    animation-duration: 11s;
-    animation-direction: alternate-reverse;
-  }
-
-  @keyframes source-orbit-shimmer {
-    from {
-      opacity: 0.45;
-      transform: scale(0.88);
-    }
-
-    to {
-      opacity: 1;
-      transform: scale(1.12);
-    }
-  }
-
-  .source-orbit__ring {
-    position: absolute;
-    inset: 0;
-    transform-style: preserve-3d;
-    animation: source-orbit-spin 54s linear infinite;
-  }
-
-  .source-orbit__mark {
-    position: absolute;
-    inset: 0;
-    margin: auto;
-    width: clamp(2.75rem, 3.6vw, 3.5rem);
-    height: clamp(2.75rem, 3.6vw, 3.5rem);
-    --r: clamp(9.5rem, 13vw, 12.5rem);
-    transform: rotateY(var(--a)) translateZ(var(--r)) rotateY(calc(-1 * var(--a)));
-    animation: source-orbit-face 54s linear infinite;
-    will-change: transform;
-  }
-
-  .source-orbit__mark img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    user-select: none;
-  }
-
-  /*
-   * `data-reduce-motion` é escrito pelo componente, não por media query
-   * direto aqui — a decisão já passa por `useSyncExternalStore` no cliente
-   * (mesmo gate revisado antes), e isso evita uma segunda fonte de verdade
-   * para a mesma preferência. Sem animação, a distribuição das seis marcas
-   * ao redor do anel continua de pé porque o ângulo mora no `transform` de
-   * base acima, não dentro do keyframe.
-   */
-  .source-orbit__ring[data-reduce-motion],
-  .source-orbit__mark[data-reduce-motion] {
-    animation: none;
-  }
-
-  /*
-   * O cintilo para junto, mas a auréola permanece: ela é o que dá volume ao
-   * cristal parado. Meio-termo entre os dois extremos do keyframe.
-   */
-  @media (prefers-reduced-motion: reduce) {
-    .source-orbit__glow {
+    .crystal-halo__glow {
       animation: none;
       opacity: 0.72;
       transform: scale(1);
     }
   }
 
-  @keyframes source-orbit-spin {
-    from { transform: rotateY(0deg); }
-    to { transform: rotateY(360deg); }
+  /* --- OrbitImages (registro @react-bits) --------------------------------
+   * Movido de app/components/OrbitImages.css, que era importado como folha
+   * solta e, por não ter @layer, batia por cima das três camadas do
+   * projeto (reset, page, sections) mesmo sem !important. Trazido para
+   * dentro de `sections` para respeitar a mesma cascata de tudo aqui.
+   * Regras preservadas ao pé da letra — só a camada muda.
+   */
+
+  .orbit-container {
+    position: relative;
+    margin-left: auto;
+    margin-right: auto;
   }
 
-  /*
-   * Contragiro: começa no exato `transform` de base de `.source-orbit__mark`
-   * (mesmo ângulo, mesmo raio) e só subtrai uma volta cheia. Como
-   * `.source-orbit__ring` gira 0→360° no mesmo `duration`, em qualquer
-   * instante a rotação própria da marca cancela a do anel — ela translada
-   * ao redor do cristal mas nunca gira sobre si mesma.
-   */
-  @keyframes source-orbit-face {
-    from { transform: rotateY(var(--a)) translateZ(var(--r)) rotateY(calc(-1 * var(--a))); }
-    to   { transform: rotateY(var(--a)) translateZ(var(--r)) rotateY(calc(-1 * var(--a) - 360deg)); }
+  .orbit-scaling-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  .orbit-scaling-container--responsive {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform-origin: center center;
+  }
+
+  .orbit-rotation-wrapper {
+    width: 100%;
+    height: 100%;
+    transform-origin: center center;
+    position: relative;
+  }
+
+  .orbit-path-svg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .orbit-item {
+    position: absolute;
+    will-change: transform;
+    user-select: none;
+  }
+
+  .orbit-center-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+  }
+
+  .orbit-image {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Sem offset-path (Safari <16, Firefox <72) os itens colapsam empilhados
+     no canto superior esquerdo da caixa de design, sem top/left próprios.
+     Melhor escondê-los do que mostrar uma pilha quebrada. */
+  @supports not (offset-path: path("M 0 0")) {
+    .orbit-item {
+      display: none;
+    }
   }
 }
