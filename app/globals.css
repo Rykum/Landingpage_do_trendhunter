@@ -54,7 +54,13 @@
 
     --night: #050210;
     --surface-2: #100827;
-    --ink-faint: rgb(247 245 255 / 42%);
+    /*
+     * Piso de contraste revisado: 42% computava 3.77:1 sobre --night,
+     * abaixo de AA. 55% computa ~5.88:1 sobre --night e ~5.82:1 sobre
+     * --surface-2 — passa em texto pequeno (rótulo/legenda), que é o único
+     * uso que resta deste token. Corpo de texto real usa --ink-dim.
+     */
+    --ink-faint: rgb(247 245 255 / 55%);
     --signal-hot: #ff2f9c;
     --signal-cool: #4fc8ff;
     --hairline: rgb(255 255 255 / 10%);
@@ -66,7 +72,6 @@
     --ease-signal: cubic-bezier(0.22, 0.61, 0.36, 1);
     --dur-fast: 160ms;
     --dur-mid: 420ms;
-    --dur-slow: 900ms;
 
     --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, system-ui,
       sans-serif;

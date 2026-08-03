@@ -19,7 +19,6 @@ export default function AlertCard(): React.JSX.Element {
     <figure className="alert-card">
       <div className="alert-card__row alert-card__head">
         <p className="alert-card__headline">{sample.headline}</p>
-        <span className="alert-card__time">{sample.time}</span>
       </div>
 
       <div className="alert-card__row alert-card__score">
@@ -47,7 +46,13 @@ export default function AlertCard(): React.JSX.Element {
           />
         </svg>
         <p className="alert-card__score-value">
-          <span aria-hidden="true">{sample.score}</span>
+          {/*
+           * Sem aria-hidden: precisa estar na árvore de acessibilidade
+           * independente de suporte a role="meter" (NVDA sim, VoiceOver
+           * inconsistente) — é o dado mais importante da seção. O /100
+           * pode continuar oculto porque aria-valuemax já o transmite.
+           */}
+          <span>{sample.score}</span>
           <span className="alert-card__score-max" aria-hidden="true">
             /{sample.scoreMax}
           </span>

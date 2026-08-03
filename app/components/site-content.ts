@@ -155,7 +155,11 @@ export const ALERT = {
       "#robloxanimation",
       "#shorts",
     ],
-    time: "13:04",
+    // Sem campo de horário: em public/trendhunter.jpeg, 13:04 é o timestamp
+    // da mensagem de preview ACIMA do alerta, não do próprio balão do
+    // alerta — o timestamp real está fora do enquadramento do print. Numa
+    // branch cuja regra é "nada sem verificação", o card não mostra um
+    // horário que não temos como comprovar.
     caption: "Alerta real enviado no canal de um cliente.",
     proofHref: "/trendhunter.jpeg",
     proofLabel: "Ver o print original",

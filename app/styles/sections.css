@@ -15,14 +15,6 @@
     max-width: 46rem;
   }
 
-  .section__lead {
-    max-width: 46ch;
-    font-size: var(--step-lead);
-    font-weight: 500;
-    letter-spacing: -0.015em;
-    color: var(--ink-dim);
-  }
-
   /* Rótulo pequeno em caixa alta. Usado por dossiê, rota e alerta. */
   .section__label {
     font-size: var(--step-label);
@@ -30,33 +22,6 @@
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--ink-faint);
-  }
-
-  /* --- Revelação padrão -------------------------------------------------- */
-
-  /*
-   * Estado inicial de tudo que entra por revelação. O GSAP anima de volta
-   * para 0/1. Sem GSAP — movimento reduzido, falha de rede, teste — a regra
-   * de `no-js` abaixo devolve o estado final, então o conteúdo nunca some.
-   */
-  .reveal {
-    opacity: 0;
-    transform: translateY(1.25rem);
-    will-change: transform, opacity;
-  }
-
-  .reveal--settled,
-  [data-motion="static"] .reveal {
-    opacity: 1;
-    transform: none;
-    will-change: auto;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .reveal {
-      opacity: 1;
-      transform: none;
-    }
   }
 
   /* --- Foco -------------------------------------------------------------- */
@@ -102,8 +67,12 @@
     border-radius: 50%;
     background: var(--accent);
     box-shadow: 0 0 12px 2px rgb(137 89 255 / 55%);
-    /* O GSAP move isto no scroll. Sem GSAP, fica parado no topo do fio. */
-    will-change: transform;
+    /*
+     * Marcador estático. SignalWatch é componente de servidor, sem GSAP —
+     * não há nada movendo isto no scroll hoje. Fica ancorado ao topo do
+     * fio. Animá-lo é decisão de motion design pendente, não implementada
+     * aqui.
+     */
   }
 
   .signal-watch__line {
@@ -118,7 +87,8 @@
   .signal-watch__support {
     font-size: var(--step-lead);
     font-weight: 500;
-    color: var(--ink-faint);
+    /* Corpo de texto real, não rótulo: precisa do piso de contraste --ink-dim. */
+    color: var(--ink-dim);
   }
 
   @media (max-width: 700px) {
@@ -171,7 +141,8 @@
   }
 
   .noise-field__pain {
-    color: var(--ink-faint);
+    /* Corpo de texto real, não rótulo: precisa do piso de contraste --ink-dim. */
+    color: var(--ink-dim);
     text-decoration: line-through;
     text-decoration-color: rgb(255 138 138 / 45%);
     text-decoration-thickness: 1px;
@@ -205,6 +176,19 @@
 
     .noise-field__header {
       position: static;
+    }
+
+    /*
+     * Abaixo de 860px o JS anima só opacidade (media.add("(max-width:
+     * 859px)") em NoiseField.tsx) — o deslocamento lateral do estado
+     * desktop empurraria o texto para fora da coluna estreita. Sem esta
+     * regra o estado inicial de translate/rotate herdado do seletor
+     * acima continua valendo aqui, contradizendo essa decisão. A
+     * opacidade 0.28 continua: é a revelação escalonada simples,
+     * animada só por opacity pelo GSAP mobile.
+     */
+    .noise-field[data-motion="animated"] .noise-field__shard {
+      transform: none;
     }
   }
 
@@ -258,12 +242,6 @@
     font-size: 1.15rem;
     font-weight: 650;
     letter-spacing: -0.015em;
-  }
-
-  .alert-card__time {
-    font-size: 0.8rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-faint);
   }
 
   .alert-card__score {
@@ -599,8 +577,19 @@
   @media (prefers-reduced-motion: reduce) {
     .pillar-orbit__item {
       transition: none;
-      opacity: 1;
       transform: none;
+    }
+
+    /*
+     * Especificidade tem que igualar `.pillar-orbit__item[data-active="false"]
+     * { opacity: 0.62; }` (0,2,0) — um `.pillar-orbit__item { opacity: 1; }`
+     * genérico (0,1,0) perde a cascata e nunca aplica. Sem isto, sob
+     * movimento reduzido o efeito nunca liga (`active` fica travado em 0) e
+     * os pilares 2–4 ficam permanentemente a 0.62 de opacidade, abaixo do
+     * piso de contraste.
+     */
+    .pillar-orbit__item[data-active="false"] {
+      opacity: 1;
     }
 
     .pillar-orbit__item::before {
@@ -996,6 +985,17 @@
   @media (prefers-reduced-motion: reduce) {
     .final-call__iris {
       animation: none;
+    }
+
+    /*
+     * `.final-call__secondary` já é neutralizado pela regra `.section *`
+     * em globals.css (FinalCall renderiza dentro de `.section`). O rodapé
+     * não é `.section`, então a mesma exceção documentada de
+     * `transition: color` precisa da própria regra aqui para os dois
+     * ficarem consistentes sob movimento reduzido.
+     */
+    .site-footer a {
+      transition: none;
     }
   }
 }

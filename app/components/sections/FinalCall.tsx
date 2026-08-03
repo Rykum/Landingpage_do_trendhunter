@@ -67,7 +67,7 @@ export default function FinalCall(): React.JSX.Element {
         target="_blank"
         rel="noreferrer noopener"
       >
-        {FINAL_CTA.secondaryLabel} →
+        {FINAL_CTA.secondaryLabel} <span aria-hidden="true">→</span>
       </a>
 
       <p className="final-call__reassurance">{FINAL_CTA.reassurance}</p>

@@ -16,6 +16,7 @@ export default function PillarOrbit(): React.JSX.Element {
   const rootRef = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const engagedRef = useRef(false);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // `data-cycling` é mutado direto no DOM via ref, não por estado do React:
   // marcar o estado dentro do próprio efeito que o dispara é o que o lint
@@ -26,19 +27,26 @@ export default function PillarOrbit(): React.JSX.Element {
     if (prefersReducedMotion() || !root) return;
 
     root.dataset.cycling = "true";
-    const timer = setInterval(() => {
+    timerRef.current = setInterval(() => {
       if (engagedRef.current) return;
       setActive((current) => (current + 1) % PILLARS.items.length);
     }, CYCLE_MS);
 
     return () => {
-      clearInterval(timer);
+      if (timerRef.current) clearInterval(timerRef.current);
       root.dataset.cycling = "false";
     };
   }, []);
 
   const engage = (index: number) => {
     engagedRef.current = true;
+    // Para o intervalo aqui, não só o retorno antecipado dentro dele — do
+    // contrário ele continua disparando para sempre depois do engajamento,
+    // só sem efeito visível.
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
     setActive(index);
     if (rootRef.current) rootRef.current.dataset.cycling = "false";
   };
@@ -115,7 +123,6 @@ export default function PillarOrbit(): React.JSX.Element {
               className="pillar-orbit__item"
               data-active={String(index === active)}
               onMouseEnter={() => engage(index)}
-              onFocus={() => engage(index)}
             >
               <span className="pillar-orbit__index" aria-hidden="true">
                 {String(index + 1).padStart(2, "0")}
