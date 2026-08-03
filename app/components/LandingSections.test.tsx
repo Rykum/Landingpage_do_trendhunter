@@ -16,6 +16,7 @@ const NARRATIVE_ORDER = [
   "section-alerta",
   "landing-section-recursos",
   "landing-section-como",
+  "section-prova",
   "landing-section-contato",
 ];
 
