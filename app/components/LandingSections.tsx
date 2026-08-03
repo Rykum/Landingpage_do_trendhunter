@@ -2,6 +2,7 @@ import GlassSurface from "./GlassSurface";
 import AlertShowcase from "./sections/AlertShowcase";
 import Dossier from "./sections/Dossier";
 import NoiseField from "./sections/NoiseField";
+import Objections from "./sections/Objections";
 import PillarOrbit from "./sections/PillarOrbit";
 import SignalRoute from "./sections/SignalRoute";
 import SignalWatch from "./sections/SignalWatch";
@@ -21,6 +22,8 @@ export default function LandingSections(): React.JSX.Element {
       <SignalRoute />
 
       <Dossier />
+
+      <Objections />
 
       {/* Seções legadas. Cada task seguinte substitui uma delas. */}
       <section
