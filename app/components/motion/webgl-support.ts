@@ -22,6 +22,7 @@ function hasWebgl(): boolean {
 export function canRenderCrystal(): boolean {
   if (typeof window === "undefined") return false;
   if (typeof document === "undefined") return false;
+  if (typeof navigator === "undefined") return false;
   if (typeof window.matchMedia !== "function") return false;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   if ((window.innerWidth ?? 0) < MIN_WIDTH) return false;

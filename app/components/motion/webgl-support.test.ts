@@ -53,4 +53,22 @@ describe("canRenderCrystal", () => {
     stubEnvironment({ reduce: false, width: 1440, cores: 8, webgl: false });
     expect(canRenderCrystal()).toBe(false);
   });
+
+  it("recusa sem navigator", () => {
+    stubEnvironment({ reduce: false, width: 1440, cores: 8, webgl: true });
+    vi.stubGlobal("navigator", undefined);
+    expect(canRenderCrystal()).toBe(false);
+  });
+
+  it("recusa sem matchMedia (ou não-função)", () => {
+    stubEnvironment({ reduce: false, width: 1440, cores: 8, webgl: true });
+    vi.stubGlobal("matchMedia", undefined);
+    expect(canRenderCrystal()).toBe(false);
+  });
+
+  it("recusa sem window (caminho de servidor)", () => {
+    stubEnvironment({ reduce: false, width: 1440, cores: 8, webgl: true });
+    vi.stubGlobal("window", undefined);
+    expect(canRenderCrystal()).toBe(false);
+  });
 });

@@ -101,6 +101,7 @@ export default function CrystalScene(): React.JSX.Element {
 
       const render = () => {
         queued = false;
+        if (!visible) return;
         const rect = mount.getBoundingClientRect();
         const progress =
           1 - rect.top / Math.max(1, window.innerHeight + rect.height);
