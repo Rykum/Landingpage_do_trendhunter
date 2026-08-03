@@ -914,6 +914,13 @@
     font-size: 0.95rem;
     font-weight: 600;
     text-decoration: none;
+    /*
+     * Exceção revisada à regra de "só transform e opacity": esta transição
+     * de `color` dispara por ação do usuário (hover), em um elemento por
+     * vez — diferente do `border-color` autociclado que foi refeito em
+     * task anterior. O mesmo padrão já existe em globals.css:266, na
+     * navbar, que é código protegido e não pode ser alterado.
+     */
     transition: color var(--dur-fast) ease;
   }
 
@@ -966,6 +973,13 @@
     min-height: 44px;
     color: var(--ink-dim);
     text-decoration: none;
+    /*
+     * Exceção revisada à regra de "só transform e opacity": esta transição
+     * de `color` dispara por ação do usuário (hover), em um elemento por
+     * vez — diferente do `border-color` autociclado que foi refeito em
+     * task anterior. O mesmo padrão já existe em globals.css:266, na
+     * navbar, que é código protegido e não pode ser alterado.
+     */
     transition: color var(--dur-fast) ease;
   }
 

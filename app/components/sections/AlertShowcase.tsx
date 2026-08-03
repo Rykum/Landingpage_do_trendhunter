@@ -42,11 +42,15 @@ export default function AlertShowcase(): React.JSX.Element {
           },
         });
 
-        // Estágio a estágio: o ativo sobe e acende, os outros recuam.
+        // Estágio a estágio: o ativo acende (opacidade plena), os outros
+        // recuam (opacidade 0.3). Só opacidade — nada define um `x` inicial
+        // não-zero em CSS para `.alert-showcase__stage`, então um tween de
+        // `x` aqui seria um no-op (início e fim ambos 0); foi removido para
+        // não sugerir um deslocamento horizontal que nunca acontece.
         ALERT.stages.forEach((_, index) => {
           timeline.to(
             `.alert-showcase__stage[data-index="${index}"]`,
-            { opacity: 1, x: 0, duration: 1 },
+            { opacity: 1, duration: 1 },
             index,
           );
           if (index > 0) {
