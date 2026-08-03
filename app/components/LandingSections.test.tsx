@@ -13,6 +13,7 @@ afterEach(() => vi.unstubAllGlobals());
 const NARRATIVE_ORDER = [
   "section-vigilia",
   "landing-section-problema",
+  "section-alerta",
   "landing-section-recursos",
   "landing-section-como",
   "landing-section-contato",

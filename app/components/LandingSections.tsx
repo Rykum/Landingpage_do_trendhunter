@@ -1,4 +1,5 @@
 import GlassSurface from "./GlassSurface";
+import AlertShowcase from "./sections/AlertShowcase";
 import NoiseField from "./sections/NoiseField";
 import SignalWatch from "./sections/SignalWatch";
 import { CONTACT, FINAL_CTA, HOW, PILLARS } from "./site-content";
@@ -9,6 +10,8 @@ export default function LandingSections(): React.JSX.Element {
       <SignalWatch />
 
       <NoiseField />
+
+      <AlertShowcase />
 
       {/* Seções legadas. Cada task seguinte substitui uma delas. */}
       <section

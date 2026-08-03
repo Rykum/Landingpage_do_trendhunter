@@ -1,6 +1,10 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { stubReducedMotion } from "../test/reduced-motion";
 import Page from "./page";
+
+beforeEach(() => stubReducedMotion());
+afterEach(() => vi.unstubAllGlobals());
 
 describe("Page", () => {
   it("composes the navbar, the hero and every product section", () => {
