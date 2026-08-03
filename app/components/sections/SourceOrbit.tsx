@@ -93,6 +93,14 @@ export default function SourceOrbit(): React.JSX.Element | null {
       <div className="source-orbit">
         <div className="source-orbit__tilt">
           <div className="source-orbit__core">
+            {/*
+              Duas auréolas em cadências diferentes e primas entre si (7s e
+              11s): a soma nunca repete o mesmo pico, então lê como cintilo
+              em vez de pulso. Ficam atrás do canvas, no mesmo plano do
+              cristal, para o anel continuar passando por cima e por baixo.
+            */}
+            <span className="source-orbit__glow" />
+            <span className="source-orbit__glow source-orbit__glow--inner" />
             <CrystalScene />
           </div>
           <div

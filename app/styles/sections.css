@@ -1178,6 +1178,50 @@
     transform-style: preserve-3d;
   }
 
+  /*
+   * Cintilo atrás do cristal. Duas auréolas com períodos primos entre si
+   * (7s e 11s) — a soma só se repete a cada 77s, então o olho lê cintilação
+   * e não pulso. Anima só opacity e transform, como todo o resto.
+   */
+  .source-orbit__glow {
+    position: absolute;
+    inset: -22%;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      rgb(137 89 255 / 38%),
+      rgb(255 47 156 / 14%) 54%,
+      transparent 76%
+    );
+    animation: source-orbit-shimmer 7s ease-in-out infinite alternate;
+    pointer-events: none;
+  }
+
+  .source-orbit__glow--inner {
+    inset: -4%;
+    background: radial-gradient(
+      closest-side,
+      rgb(79 200 255 / 26%),
+      rgb(137 89 255 / 10%) 58%,
+      transparent 74%
+    );
+    animation-duration: 11s;
+    animation-direction: alternate-reverse;
+  }
+
+  @keyframes source-orbit-shimmer {
+    from {
+      opacity: 0.45;
+      transform: scale(0.88);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1.12);
+    }
+  }
+
   .source-orbit__ring {
     position: absolute;
     inset: 0;
@@ -1216,6 +1260,18 @@
   .source-orbit__ring[data-reduce-motion],
   .source-orbit__mark[data-reduce-motion] {
     animation: none;
+  }
+
+  /*
+   * O cintilo para junto, mas a auréola permanece: ela é o que dá volume ao
+   * cristal parado. Meio-termo entre os dois extremos do keyframe.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    .source-orbit__glow {
+      animation: none;
+      opacity: 0.72;
+      transform: scale(1);
+    }
   }
 
   @keyframes source-orbit-spin {
