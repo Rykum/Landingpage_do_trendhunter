@@ -301,4 +301,25 @@ describe("CircularRevealHero glass panel", () => {
       "css",
     );
   });
+
+  it("não baixa o shader de ondas onde o canvas não pode rodar", async () => {
+    // Sem WebGL (ou sob movimento reduzido) o `import("./RippleDistortion")`
+    // nem chega a ser disparado: o `ogl` fica fora da aba de rede e a hero
+    // segue com a revelação em CSS, que é o caminho de sempre.
+    const { container } = render(<CircularRevealHero />);
+    await act(async () => {});
+
+    expect(container.querySelector(".ripple-distortion")).toBeNull();
+    expect(container.querySelector(".hero-image--reveal")).not.toBeNull();
+  });
+
+  it("mantém as duas imagens da hero, que a revelação precisa", () => {
+    // O RippleDistortion do registro é de imagem única; a segunda textura e
+    // a máscara circular foram acrescentadas para cá. Se as camadas CSS
+    // sumirem, some junto o caminho sem WebGL.
+    const { container } = render(<CircularRevealHero />);
+
+    expect(container.querySelector(".hero-image--base")).not.toBeNull();
+    expect(container.querySelector(".hero-image--reveal")).not.toBeNull();
+  });
 });

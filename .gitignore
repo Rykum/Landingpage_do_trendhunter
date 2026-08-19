@@ -40,3 +40,7 @@ next-env.d.ts
 /.wrangler/
 /outputs/
 /work/
+
+# tooling artifacts
+/graphify-out/
+tsconfig.tsbuildinfo

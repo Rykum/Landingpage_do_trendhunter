@@ -42,12 +42,26 @@ describe("FinalCall", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("esconde a íris de fundo dos leitores de tela", () => {
+  it("não carrega fundo próprio: o do encerramento é camada de página", () => {
+    // A camada de quadrados é `position: fixed` e mora em page.tsx, junto
+    // das outras três de fundo. Presa aqui dentro ela deslizaria com a
+    // rolagem enquanto o plasma, fixo, ficava parado — e era isso que fazia
+    // a passagem parecer errada. Se ela voltar para cá, o defeito volta.
     const { container } = render(<FinalCall />);
 
-    expect(container.querySelector(".final-call__iris")).toHaveAttribute(
-      "aria-hidden",
-      "true",
-    );
+    expect(container.querySelector(".final-call__backdrop")).toBeNull();
+    expect(container.querySelector(".acid-backdrop")).toBeNull();
+  });
+
+  it("não deixa resquício da íris nem da orla que a camada fixa dispensou", () => {
+    // A íris respirava num @keyframes e desenhava dois anéis; a orla era o
+    // SVG que disfarçava a fronteira. Com o cruzamento entre camadas fixas
+    // não há fronteira a disfarçar, e nenhum dos dois deve reaparecer.
+    const { container } = render(<FinalCall />);
+
+    expect(container.querySelector(".final-call__iris")).toBeNull();
+    expect(container.querySelector(".final-call__iris-ring")).toBeNull();
+    expect(container.querySelector(".final-call__seam")).toBeNull();
+    expect(container.querySelector("svg")).toBeNull();
   });
 });

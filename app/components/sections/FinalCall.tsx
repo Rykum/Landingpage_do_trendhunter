@@ -1,8 +1,10 @@
 import { CONTACT, FINAL_CTA } from "../site-content";
+import FinalCallTitle from "./FinalCallTitle";
 
 /**
- * Encerramento. A íris da hero volta, agora sozinha e respirando devagar —
- * o mesmo motivo, sem imagem nenhuma. Sem card: o texto é a composição.
+ * Encerramento. O fundo é próprio desta seção — os quadrados ácidos, presos
+ * a ela — e não o gradiente de capítulo nem o plasma que valem no resto da
+ * página. Sem card: o texto é a composição.
  */
 export default function FinalCall(): React.JSX.Element {
   return (
@@ -13,32 +15,7 @@ export default function FinalCall(): React.JSX.Element {
       data-chapter="cta"
       aria-labelledby="contato-titulo"
     >
-      <svg
-        className="final-call__iris"
-        viewBox="0 0 400 400"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <defs>
-          <radialGradient id="final-iris-glow">
-            <stop offset="0%" stopColor="var(--signal-hot)" stopOpacity="0.5" />
-            <stop offset="45%" stopColor="var(--accent)" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <circle cx="200" cy="200" r="190" fill="url(#final-iris-glow)" />
-        <circle
-          className="final-call__iris-ring"
-          cx="200"
-          cy="200"
-          r="120"
-        />
-        <circle className="final-call__iris-ring" cx="200" cy="200" r="86" />
-      </svg>
-
-      <h2 id="contato-titulo" className="final-call__title">
-        {FINAL_CTA.title}
-      </h2>
+      <FinalCallTitle />
       <p className="final-call__body">{FINAL_CTA.body}</p>
 
       <div className="final-call__actions">

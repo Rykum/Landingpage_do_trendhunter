@@ -1,9 +1,40 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ComponentType,
+} from "react";
+import type { TextTypeProps } from "../TextType";
 import { useGsap } from "../motion/useGsap";
 import { ALERT } from "../site-content";
 import AlertCard from "./AlertCard";
+
+const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
+
+const reducedMotion = {
+  subscribe: (onChange: () => void) => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return () => {};
+    }
+
+    const list = window.matchMedia(REDUCED_MOTION);
+    list.addEventListener("change", onChange);
+    return () => list.removeEventListener("change", onChange);
+  },
+  read: () => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return false;
+    }
+
+    return window.matchMedia(REDUCED_MOTION).matches;
+  },
+};
+
+/** No servidor assumimos movimento reduzido, como no resto da página. */
+const readServerReduced = () => true;
 
 /**
  * Marca de cada fonte monitorada, em `public/marcas/` (ver o README de lá).
@@ -39,6 +70,31 @@ export function sourceMarkSrc(name: string): string | null {
 export default function AlertShowcase(): React.JSX.Element {
   const rootRef = useRef<HTMLElement>(null);
   const bundle = useGsap();
+
+  const reduceMotion = useSyncExternalStore(
+    reducedMotion.subscribe,
+    reducedMotion.read,
+    readServerReduced,
+  );
+
+  // O TextType importa gsap estaticamente. Trazê-lo por import dinâmico, e só
+  // com movimento permitido, é o que mantém a garantia da página: sob
+  // movimento reduzido a aba de rede não baixa o gsap.
+  const [TypeEffect, setTypeEffect] =
+    useState<ComponentType<TextTypeProps> | null>(null);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+
+    let disposed = false;
+    void import("../TextType").then((module) => {
+      if (!disposed) setTypeEffect(() => module.default);
+    });
+
+    return () => {
+      disposed = true;
+    };
+  }, [reduceMotion]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -122,8 +178,39 @@ export default function AlertShowcase(): React.JSX.Element {
         <div className="alert-showcase__narrative">
           <header className="section__header">
             <p className="section__eyebrow">{ALERT.eyebrow}</p>
+            {/*
+              O h2 é o alvo do aria-labelledby desta seção. O TextType começa
+              com texto vazio e digita — se ele fosse o conteúdo do h2, o nome
+              acessível da seção nasceria vazio e mudaria a cada tecla. O
+              título real fica num span oculto só visualmente, que é o que
+              leitor de tela e aria-labelledby leem; a digitação é decoração.
+            */}
             <h2 id="alerta-titulo" className="section__title">
-              {ALERT.title}
+              {TypeEffect ? (
+                <>
+                  <span className="visually-hidden">{ALERT.title}</span>
+                  <TypeEffect
+                    as="span"
+                    className="alert-showcase__typed"
+                    aria-hidden="true"
+                    text={[ALERT.title]}
+                    // Sem laço: um título que se apaga sozinho deixaria a
+                    // seção sem cabeçalho na metade do ciclo.
+                    loop={false}
+                    typingSpeed={34}
+                    // Espera a entrada do cabeçalho pela timeline do GSAP
+                    // (0,5s do eyebrow + 0,7s do título, com 0,32s de
+                    // sobreposição) antes de começar a escrever.
+                    initialDelay={900}
+                    startOnVisible
+                    cursorCharacter="▌"
+                    cursorClassName="alert-showcase__caret"
+                    hideCursorWhileTyping={false}
+                  />
+                </>
+              ) : (
+                ALERT.title
+              )}
             </h2>
           </header>
 

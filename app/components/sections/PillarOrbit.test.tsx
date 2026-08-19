@@ -67,6 +67,31 @@ describe("PillarOrbit", () => {
     );
   });
 
+  it("não monta o olho sob movimento reduzido, e a caixa dele segue vazia", async () => {
+    // `canRenderLightfall` recusa sob movimento reduzido, então o
+    // `import("../EvilEye")` nem chega a ser disparado — o ogl não é
+    // baixado. A caixa continua no lugar porque é ela que segura a coluna
+    // da esquerda do grid; só não tem canvas dentro.
+    const { container } = render(<PillarOrbit />);
+
+    await act(async () => {});
+
+    const slot = container.querySelector(".pillar-orbit__iris");
+    expect(slot).not.toBeNull();
+    expect(slot).toBeEmptyDOMElement();
+    expect(container.querySelector(".evil-eye-container")).toBeNull();
+  });
+
+  it("não deixa resquício da íris em SVG que o olho substituiu", () => {
+    // O <svg> antigo trazia anéis, estrias e pupila. Se algum voltar junto
+    // com o shader, a composição ganha duas íris sobrepostas.
+    const { container } = render(<PillarOrbit />);
+
+    expect(container.querySelector(".pillar-orbit__iris-ring")).toBeNull();
+    expect(container.querySelector(".pillar-orbit__iris-lash")).toBeNull();
+    expect(container.querySelector("svg.pillar-orbit__iris")).toBeNull();
+  });
+
   it("não gira o destaque sob movimento reduzido", () => {
     const { container } = render(<PillarOrbit />);
 

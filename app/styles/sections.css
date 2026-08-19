@@ -481,26 +481,50 @@
   .pillar-orbit__field {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    /*
+     * A coluna da esquerda é a do olho e passou a mandar na divisão (era
+     * 0.9fr, depois 1fr contra 1.1fr). A 1440px isto a leva de ~34rem para
+     * ~41rem, e é o que permite o olho crescer de verdade — o teto de
+     * largura dele sozinho não adiantava nada, porque quem limitava era a
+     * coluna. A da direita fica com ~31rem, folga de sobra para quatro
+     * blocos de texto curto.
+     */
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
     gap: clamp(2rem, 5vw, 4rem);
     align-items: center;
   }
 
+  /*
+   * A caixa do olho. Era um <svg> de íris desenhada à mão; hoje é o slot do
+   * shader do @react-bits/EvilEye, que lê largura e altura daqui para
+   * dimensionar o canvas — sem caixa com medida, o canvas nasce 0x0.
+   *
+   * A proporção não é escolha estética, é a forma do desenho, e ela depende
+   * de três termos, não de um. `1.0 - length(uv * vec2(0.5, 1.5))` sugere
+   * 3:1; `outerEyeGlow += distanceMask` puxa a franja de volta para dentro;
+   * e `outerEyeGlow += noiseC.r - 0.5` a empurra para fora de novo, que é o
+   * termo fácil de esquecer — logo abaixo dele vem `*= length(uv)² * 2.5`,
+   * que ainda por cima realça essa franja em vez de apagá-la.
+   *
+   * Resolvendo a soma no pior caso do ruído: |x| ≲ 2.0 contra |y| ≲ 1.25,
+   * ou seja 1.6:1. Daí 8/5. Mais estreito que isso corta os lados; mais
+   * largo deixa vazio nas laterais.
+   *
+   * Sem `mix-blend-mode`: o fundo preto é resolvido no próprio shader, que
+   * emite alfa (ver EvilEye.jsx). Tentar pelo CSS não funciona aqui —
+   * `.section` tem `isolation: isolate` e prende o grupo de mesclagem à
+   * seção, deixando de fora justamente o que passa atrás dela.
+   */
   .pillar-orbit__iris {
-    width: min(100%, 26rem);
-    aspect-ratio: 1;
+    /*
+     * O teto fica acima da largura da coluna de propósito: quem manda no
+     * tamanho é a coluna (ver `.pillar-orbit__field`), e o `100%` é o freio
+     * real. O valor só existe para o olho não virar uma faixa absurda numa
+     * tela ultralarga.
+     */
+    width: min(100%, 46rem);
+    aspect-ratio: 8 / 5;
     justify-self: center;
-  }
-
-  .pillar-orbit__iris-ring {
-    fill: none;
-    stroke: var(--hairline-strong);
-    stroke-width: 1;
-  }
-
-  .pillar-orbit__iris-lash {
-    stroke: rgb(137 89 255 / 34%);
-    stroke-width: 1;
   }
 
   .pillar-orbit__list {
@@ -583,8 +607,14 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
+    /*
+     * Em coluna única o olho não disputa espaço com os pilares, então o
+     * limite aqui é só não virar uma faixa esticada. O 12rem antigo vinha
+     * da íris quadrada; na proporção 5/2 ele daria uma fresta de 4,8rem de
+     * altura.
+     */
     .pillar-orbit__iris {
-      width: min(60%, 12rem);
+      width: min(100%, 30rem);
     }
 
     .pillar-orbit__item {
@@ -732,8 +762,33 @@
 
   .dossier {
     display: grid;
+    /*
+     * Altura de tela cheia e conteúdo centrado: é o "até centralizar" do
+     * movimento de entrada. Sem uma caixa que já centre, subir só levaria o
+     * conteúdo ao topo da seção, não ao meio da vista.
+     */
+    align-content: center;
+    min-height: 100svh;
     gap: clamp(2rem, 5vw, 3rem);
     border-block: 1px solid var(--hairline);
+  }
+
+  /* Quem sobe é este invólucro, não a seção — a seção é o trilho. */
+  .dossier__riser {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3rem);
+    will-change: transform, opacity;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    /*
+     * Sem GSAP a subida nem é montada (useGsap recusa sob movimento
+     * reduzido), mas a altura de tela cheia sobra: sem o movimento, ela só
+     * deixaria um vão enorme em volta do conteúdo.
+     */
+    .dossier {
+      min-height: 0;
+    }
   }
 
   .dossier__ledger {
@@ -861,35 +916,6 @@
     overflow: hidden;
   }
 
-  .final-call__iris {
-    position: absolute;
-    inset: 50% auto auto 50%;
-    z-index: -1;
-    width: min(120vh, 90vw);
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    animation: final-call-breathe 8s var(--ease-signal) infinite alternate;
-    pointer-events: none;
-  }
-
-  .final-call__iris-ring {
-    fill: none;
-    stroke: var(--hairline);
-    stroke-width: 1;
-  }
-
-  @keyframes final-call-breathe {
-    from {
-      opacity: 0.7;
-      transform: translate(-50%, -50%) scale(0.94);
-    }
-
-    to {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1.04);
-    }
-  }
-
   .final-call__title {
     max-width: 14ch;
     font-size: var(--step-mega);
@@ -897,6 +923,34 @@
     line-height: 0.98;
     letter-spacing: -0.04em;
     text-wrap: balance;
+  }
+
+  /*
+   * Quando o traçado assume, o h2 deixa de ser texto e vira caixa para um
+   * SVG. A largura aqui é em unidade de viewport, e não em porcentagem, de
+   * propósito:
+   *
+   * `.final-call` é grid com `justify-items: center`, então o h2 se
+   * dimensiona pelo conteúdo. Dentro dele só existem o texto oculto (1px de
+   * `clip-path`) e este span; uma `width: 100%` mediria contra um pai que,
+   * por sua vez, mede pelos filhos — a porcentagem resolve como zero na
+   * fase intrínseca e o SVG nasce sem largura, ou seja, invisível. `vw`
+   * quebra essa dependência circular porque não olha para o pai.
+   */
+  .final-call__stroke {
+    display: block;
+    width: min(86vw, 44rem);
+    /* Lido pelo `.stroke-text__svg` do registro (ver globals.css). */
+    --stroke-text-height: clamp(5rem, 14vw, 9rem);
+  }
+
+  /*
+   * E o h2 precisa deixar de ser medida de texto: `max-width: 14ch` acima
+   * apertaria o desenho a catorze caracteres da fonte do título.
+   */
+  .final-call__title:has(.final-call__stroke) {
+    max-width: none;
+    width: min(86vw, 44rem);
   }
 
   .final-call__body {
@@ -1000,10 +1054,6 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .final-call__iris {
-      animation: none;
-    }
-
     /*
      * `.final-call__secondary` já é neutralizado pela regra `.section *`
      * em globals.css (FinalCall renderiza dentro de `.section`). O rodapé
@@ -1122,6 +1172,90 @@
   }
 
   /*
+   * Fundo de plasma, da seção dos pilares para baixo. Divide o z-index 0
+   * com o gradiente de capítulos e com os raios; a ordem do documento em
+   * page.tsx é o que decide quem pinta por cima de quem.
+   */
+  .plasma-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    /*
+     * `screen` pelo mesmo motivo dos raios: o plasma soma luz ao gradiente
+     * de capítulos em vez de cobri-lo. Aqui a camada tem alfa próprio (o
+     * shader do registro já emite alfa, ao contrário do EvilEye), então o
+     * `screen` não é o que a torna transparente — é o que a impede de
+     * apagar as cores de capítulo por baixo.
+     */
+    mix-blend-mode: screen;
+    /*
+     * Nasce apagada no HTML servido: não há plasma no topo da página, e
+     * assim não há lampejo entre o primeiro paint e a hidratação. A
+     * transição é a "suave" pedida — mesma cadência das trocas de capítulo,
+     * para a fronteira não ler como um corte.
+     */
+    opacity: 0;
+    transition: opacity var(--dur-chapter) ease;
+    pointer-events: none;
+  }
+
+  .plasma-backdrop[data-visible="true"] {
+    opacity: 0.55;
+  }
+
+  /*
+   * Fundo do encerramento — a quarta e última camada da pilha.
+   *
+   * `fixed`, como as outras três, e isto é o ponto todo: presa à seção
+   * (`absolute`) ela deslizava para dentro da tela enquanto o plasma, fixo,
+   * ficava parado e sumia. Um movimento contra uma dissolução, que é o que
+   * fazia a passagem parecer errada por mais suave que fosse o degradê.
+   * Fixa, as duas ocupam o mesmo espaço e a troca é um cruzamento — e não
+   * sobra fronteira nenhuma para disfarçar com máscara ou orla.
+   *
+   * Opaca no fim do cruzamento: é ela que corta o gradiente de capítulo e
+   * cumpre o "retire o background da última seção".
+   */
+  .acid-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: #070311;
+    opacity: 0;
+    transition: opacity var(--dur-chapter) ease;
+    pointer-events: none;
+  }
+
+  .acid-backdrop[data-visible="true"] {
+    opacity: 1;
+  }
+
+  /*
+   * Onde os quadrados acendem, o plasma sai. Mesma passagem de bastão que já
+   * existe entre os raios e o plasma, e pelos mesmos dois motivos: camadas
+   * aditivas somadas viram sopa, e dois contextos WebGL desenhando ao mesmo
+   * tempo custam o dobro. `:has` com irmão posterior porque em page.tsx o
+   * plasma vem antes.
+   */
+  .plasma-backdrop:has(~ .acid-backdrop[data-visible="true"]) {
+    opacity: 0;
+  }
+
+  /*
+   * Passagem de bastão: onde o plasma entra, os raios saem. Os dois são
+   * camadas aditivas de tela cheia, e somados viram sopa — além de custarem
+   * dois contextos WebGL desenhando ao mesmo tempo.
+   *
+   * Tem que ser `:has` com irmão posterior, não o `~` direto: em page.tsx o
+   * lightfall vem antes do plasma, e `~` só enxerga para a frente. Como os
+   * dois lados têm a mesma transição de opacidade, a troca é um cruzamento,
+   * não um piscar.
+   */
+  .lightfall-backdrop:has(~ .plasma-backdrop[data-visible="true"]) {
+    opacity: 0;
+  }
+
+  /*
    * Contêiner do componente do registro @react-bits, movido de
    * app/components/Lightfall.css — que era importado como folha solta e,
    * por isso, ficava fora desta camada e ganhava de tudo dentro dela.
@@ -1140,6 +1274,9 @@
      * Zerar a transição evita animar uma opacidade sem nada para revelar.
      */
     .lightfall-backdrop { transition: none; }
+
+    /* Mesmo caso: canRenderWebgl2Layer recusa sob movimento reduzido. */
+    .plasma-backdrop { transition: none; }
   }
 
   /* --- Cristal ------------------------------------------------------------ */
@@ -1323,4 +1460,43 @@
       display: none;
     }
   }
+
+  /* --- TextType (registro @react-bits) ------------------------------------------------ */
+
+  .text-type {
+    display: inline-block;
+    white-space: pre-wrap;
+  }
+
+  .text-type__cursor {
+    margin-left: 0.25rem;
+    display: inline-block;
+    opacity: 1;
+  }
+
+  .text-type__cursor--hidden {
+    display: none;
+  }
+
+  /*
+   * Utilitario de texto so para leitor de tela. O titulo real vive aqui
+   * dentro enquanto a versao animada, aria-hidden, é digitada ao lado.
+   */
+  .visually-hidden {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .alert-showcase__caret {
+    color: var(--signal-hot);
+    font-weight: 400;
+  }
+
 }

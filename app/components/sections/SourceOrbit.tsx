@@ -1,9 +1,14 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useState,
+  useSyncExternalStore,
+  type ComponentType,
+} from "react";
 // Tipado por app/components/OrbitImages.d.ts — ver esse arquivo para a
 // forma completa das props.
-import OrbitImages from "../OrbitImages";
+import type { OrbitImagesProps } from "../OrbitImages";
 import CrystalScene from "./CrystalScene";
 
 /**
@@ -83,11 +88,34 @@ export default function SourceOrbit(): React.JSX.Element | null {
     readServerViewport,
   );
 
-  if (!canShowOrbit) return null;
+  // O OrbitImages importa `motion` estaticamente — 130 KB que, montados no
+  // topo do módulo, entravam no grafo síncrono da página inteira (esta seção
+  // é a primeira depois da hero). Trazê-lo por import dinâmico, como já
+  // fazem o Lightfall e o three, tira esse peso do caminho crítico sem
+  // mudar a órbita: o cristal do miolo já espera o `import("three")`, que é
+  // quatro vezes maior e continua sendo o gate real do que aparece aqui.
+  const [Orbit, setOrbit] = useState<ComponentType<OrbitImagesProps> | null>(
+    null,
+  );
+
+  useEffect(() => {
+    if (!canShowOrbit) return;
+
+    let disposed = false;
+    void import("../OrbitImages").then((module) => {
+      if (!disposed) setOrbit(() => module.default);
+    });
+
+    return () => {
+      disposed = true;
+    };
+  }, [canShowOrbit]);
+
+  if (!canShowOrbit || !Orbit) return null;
 
   return (
     <div className="signal-watch__orbit" aria-hidden="true">
-      <OrbitImages
+      <Orbit
         images={[...MARKS]}
         altPrefix="Plataforma monitorada"
         shape="circle"
@@ -113,3 +141,4 @@ export default function SourceOrbit(): React.JSX.Element | null {
     </div>
   );
 }
+

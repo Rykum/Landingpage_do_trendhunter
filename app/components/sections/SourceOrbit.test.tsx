@@ -1,5 +1,14 @@
-import { render } from "@testing-library/react";
+import { render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+// Import só de efeito, e é o ponto todo dele: o componente traz o
+// OrbitImages por `import()` para manter o `motion` (130 KB) fora do caminho
+// crítico da página, mas na bancada isso jogaria a transformação do `motion`
+// pelo vite — vários segundos, nesta máquina — para dentro do orçamento de
+// tempo de um teste ou de uma hook, que é onde ela estoura. Importado aqui,
+// o custo é pago na coleta do módulo, que não tem timeout, e o `import()` do
+// componente resolve do cache. É a mesma propriedade que o import estático
+// original tinha; o que mudou foi só quem paga.
+import "../OrbitImages";
 import SourceOrbit from "./SourceOrbit";
 
 const MARKS = [
@@ -38,6 +47,11 @@ function stubMedia({
 
 afterEach(() => vi.unstubAllGlobals());
 
+// A órbita chega por import dinâmico, então o primeiro render é sempre
+// vazio: os dois testes abaixo esperam o módulo assentar antes de olhar o
+// DOM. Com o módulo já transformado (ver o import de efeito no topo), o
+// `waitFor` padrão basta.
+
 describe("SourceOrbit", () => {
   it("não renderiza nada abaixo de 1024px", () => {
     stubMedia({ isWide: false, reduceMotion: false });
@@ -47,12 +61,15 @@ describe("SourceOrbit", () => {
     expect(container.querySelector(".signal-watch__orbit")).toBeNull();
   });
 
-  it("acima de 1024px, sob movimento reduzido, renderiza a órbita com as seis marcas, todas aria-hidden", () => {
+  it("acima de 1024px, sob movimento reduzido, renderiza a órbita com as seis marcas, todas aria-hidden", async () => {
     stubMedia({ isWide: true, reduceMotion: true });
     const { container } = render(<SourceOrbit />);
 
+    await waitFor(() => {
+      expect(container.querySelector(".signal-watch__orbit")).not.toBeNull();
+    });
+
     const orbit = container.querySelector(".signal-watch__orbit");
-    expect(orbit).not.toBeNull();
     expect(orbit).toHaveAttribute("aria-hidden", "true");
 
     const images = container.querySelectorAll("img");
@@ -65,12 +82,15 @@ describe("SourceOrbit", () => {
     });
   });
 
-  it("acima de 1024px monta o cristal como conteúdo central da órbita", () => {
+  it("acima de 1024px monta o cristal como conteúdo central da órbita", async () => {
     stubMedia({ isWide: true, reduceMotion: true });
     const { container } = render(<SourceOrbit />);
 
+    await waitFor(() => {
+      expect(container.querySelector(".orbit-center-content")).not.toBeNull();
+    });
+
     const centerContent = container.querySelector(".orbit-center-content");
-    expect(centerContent).not.toBeNull();
     expect(centerContent?.querySelector(".crystal-scene")).not.toBeNull();
   });
 });

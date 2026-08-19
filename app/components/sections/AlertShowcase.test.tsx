@@ -44,6 +44,48 @@ describe("AlertShowcase", () => {
     expect(screen.getByText(ALERT.sample.topic)).toBeVisible();
   });
 
+  it("mantém o título legível e íntegro sob movimento reduzido", async () => {
+    // Sem movimento não há digitação: o h2 mostra a frase inteira de uma vez,
+    // e o TextType — que importa gsap estaticamente — nunca é carregado.
+    render(<AlertShowcase />);
+
+    const heading = screen.getByRole("heading", { name: ALERT.title });
+    expect(heading).toBeVisible();
+    expect(heading).toHaveTextContent(ALERT.title);
+    expect(document.querySelector(".text-type")).not.toBeInTheDocument();
+  });
+
+  it("nomeia a seção pelo título completo, não pelo texto em digitação", () => {
+    const { container } = render(<AlertShowcase />);
+    const section = container.querySelector("section");
+
+    // O aria-labelledby aponta para o h2. Seja qual for o caminho — digitado
+    // ou não —, o nome acessível precisa ser a frase inteira: é por ele que a
+    // seção se anuncia na lista de regiões do leitor de tela.
+    expect(section).toHaveAttribute("aria-labelledby", "alerta-titulo");
+    expect(document.getElementById("alerta-titulo")).toHaveTextContent(
+      ALERT.title,
+    );
+  });
+
+  it("não desfoca as bordas: as transições são das camadas de fundo", () => {
+    /*
+     * Havia aqui um GradualBlur em cada borda, e ele desfocava a coisa
+     * errada. `.section` tem `isolation: isolate`, o que cria um contexto de
+     * empilhamento; um `backdrop-filter` lá dentro só enxerga o que é
+     * pintado *dentro* desse contexto, e as camadas de fundo da página são
+     * `fixed` em z-index 0, fora dele. Sem fundo para desfocar, o que
+     * sobrava sob o filtro era o próprio texto da seção — e com `zIndex: 2`
+     * a camada ainda passava por cima dele.
+     *
+     * A passagem entre seções é resolvida pelo cruzamento das camadas
+     * fixas de fundo, que é o sistema que a página usa em todo o resto.
+     */
+    const { container } = render(<AlertShowcase />);
+
+    expect(container.querySelector(".gradual-blur")).toBeNull();
+  });
+
   it("nunca pina a seção: o scroll do documento continua livre", () => {
     // A seção não deve depender de ScrollTrigger com pin — a coreografia de
     // entrada roda uma vez e solta a rolagem. Testado pelo comportamento

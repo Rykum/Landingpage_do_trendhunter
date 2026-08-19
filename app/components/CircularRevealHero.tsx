@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type ComponentType,
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   useEffect,
@@ -10,8 +11,17 @@ import {
 } from "react";
 import { easeTo, relativePoint, type RevealPoint } from "./hero-motion";
 import GlassSurface from "./GlassSurface";
-import HeroRippleCanvas, { isWebglAvailable } from "./HeroRippleCanvas";
+import { isWebglAvailable } from "./HeroRippleCanvas";
+import type { RippleDistortionProps } from "./RippleDistortion";
 import { CONTACT, HERO } from "./site-content";
+
+/**
+ * As duas imagens da hero. Eram constantes de HeroRippleCanvas; agora são
+ * passadas ao RippleDistortion, que ganhou a segunda textura e a máscara
+ * circular (ver os uniformes uReveal/uRadius lá).
+ */
+const BASE_TEXTURE = "/hero-base.webp";
+const REVEAL_TEXTURE = "/hero-reveal.webp";
 
 type RevealStyle = CSSProperties & {
   "--reveal-x": string;
@@ -48,6 +58,25 @@ export default function CircularRevealHero() {
     readServerCanvasSupport,
   );
   const [canvasReady, setCanvasReady] = useState(false);
+
+  // O RippleDistortion importa `ogl` estaticamente. Trazê-lo por import
+  // dinâmico, e só depois da porta de capacidade, é o que mantém o `ogl`
+  // fora do caminho crítico da hero — que é o primeiro paint da página.
+  const [Ripple, setRipple] =
+    useState<ComponentType<RippleDistortionProps> | null>(null);
+
+  useEffect(() => {
+    if (!useCanvas) return;
+
+    let disposed = false;
+    void import("./RippleDistortion").then((module) => {
+      if (!disposed) setRipple(() => module.default);
+    });
+
+    return () => {
+      disposed = true;
+    };
+  }, [useCanvas]);
 
   const scheduleFrame = () => {
     if (animationFrame.current !== null) return;
@@ -184,11 +213,49 @@ export default function CircularRevealHero() {
     >
       <div className="hero-image hero-image--base" role="presentation" />
       <div className="hero-image hero-image--reveal" role="presentation" />
-      {useCanvas ? (
-        <HeroRippleCanvas
+      {useCanvas && Ripple ? (
+        <Ripple
+          // Reaproveita a camada que o canvas anterior já ocupava: posição,
+          // inset e z-index continuam definidos por `.hero-canvas`.
+          className="hero-canvas"
+          src={BASE_TEXTURE}
+          revealSrc={REVEAL_TEXTURE}
           revealRadius={OPEN_RADIUS}
-          feather={REVEAL_FEATHER}
+          revealFeather={REVEAL_FEATHER}
           onReady={() => setCanvasReady(true)}
+          /*
+           * Os valores abaixo são o "mais suave" pedido, contra os padrões
+           * do registro (entre parênteses). O líquido ficou um sopro sobre a
+           * foto em vez de um vidro derretendo.
+           */
+          strength={0.06} /* 0.2 — a amplitude é o botão principal */
+          swirl={0.35} /* 1 — menos redemoinho, mais deslocamento reto */
+          rings={2} /* 4 — menos cristas por onda */
+          spread={3.2} /* 5 — a onda cresce menos antes de morrer */
+          fade={4.5} /* 3 — e some mais devagar, sem estalo */
+          brushSize={210} /* 150 — pincel largo dilui a mesma força */
+          spacing={26} /* 15 — menos ondas por trecho de movimento */
+          /*
+           * Aberração desligada, e este é o corte de custo mais pesado da
+           * hero: com `dispersion` a imagem de base é amostrada uma vez por
+           * canal. Somada à segunda textura da revelação, dava quatro
+           * buscas de textura por pixel; agora são duas. O fio de cor que
+           * se perde não se via sobre a foto.
+           */
+          dispersion={0}
+          /*
+           * A foto da hero é a composição; passá-la a cinza ou tingi-la de
+           * roxo mudaria a arte, não a suavidade do efeito.
+           */
+          grayscale={false}
+          tintAmount={0}
+          glint={0}
+          /*
+           * O campo de deslocamento é um borrão que só empurra coordenadas —
+           * ninguém enxerga a resolução dele. `low` roda a 0.4 da tela em
+           * vez de 0.7, ou seja, um terço dos fragmentos naquele passe.
+           */
+          quality="low"
         />
       ) : null}
 

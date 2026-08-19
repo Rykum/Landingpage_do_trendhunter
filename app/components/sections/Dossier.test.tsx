@@ -1,7 +1,15 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { stubReducedMotion } from "../../../test/reduced-motion";
 import { PROOF } from "../site-content";
 import Dossier from "./Dossier";
+
+// A seção passou a usar useGsap para a subida. Sem esta porta o hook dispara
+// `import("gsap")`, que resolve depois do fim do teste — e o ambiente já
+// derrubado transforma isso em rejeição não tratada. Mesmo arranjo das
+// outras seções animadas.
+beforeEach(() => stubReducedMotion());
+afterEach(() => vi.unstubAllGlobals());
 
 describe("Dossier", () => {
   it("lista cada campo verificável do dossiê", () => {
@@ -39,5 +47,27 @@ describe("Dossier", () => {
     expect(
       container.querySelector(".dossier__testimonial"),
     ).not.toBeInTheDocument();
+  });
+
+  it("não traz imagem nenhuma: a prova aqui é texto", () => {
+    // A seção troca de material de propósito — nenhum vidro, nenhum
+    // gradiente, nenhuma foto. A evidência continua acessível pelo link do
+    // balanço, que é o caminho real.
+    const { container } = render(<Dossier />);
+
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector(".scroll-expand")).toBeNull();
+  });
+
+  it("põe o conteúdo num invólucro próprio, que é o que sobe", () => {
+    // A seção é o trilho da rolagem e precisa ficar parada; quem se move é
+    // o invólucro. Se o GSAP passar a animar a seção, o ScrollTrigger perde
+    // a referência de posição que ele mesmo usa para medir.
+    const { container } = render(<Dossier />);
+
+    const riser = container.querySelector(".dossier__riser");
+    expect(riser).not.toBeNull();
+    expect(riser?.querySelector(".dossier__ledger")).not.toBeNull();
+    expect(container.querySelector("section")).toHaveClass("dossier");
   });
 });
